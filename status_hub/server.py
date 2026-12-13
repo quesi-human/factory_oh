@@ -24,6 +24,21 @@ class Registry:
             "stale" if age >= self.ttl else "online")
         return {"connection": connection, "last_report": report, "age_ms": int(age * 1000)}
 
+    def table(self, selection):
+        if not isinstance(selection, list) or any(d not in DEVICES for d in selection):
+            raise ValueError("invalid_selection")
+        now = time.monotonic()
+        rows = []
+        for device in DEVICES:
+            if selection and device not in selection:
+                continue
+            record = self.snapshot(device, now)
+            report = record["last_report"] if record["connection"] == "online" else {}
+            rows.append({"device": device, "connection": record["connection"],
+                         "state": report.get("state"), "job_id": report.get("job_id"),
+                         "age_ms": record["age_ms"]})
+        return rows
+
     def disconnect(self, session):
         for device, (owner, timestamp, report) in self.records.items():
             if owner is session:
@@ -78,7 +93,10 @@ async def serve_client(reader, writer, registry):
                 else:
                     request_id = msg["request_id"]
                     try:
-                        response = {"ok": True, "devices": registry.handle(session, msg)}
+                        if msg.get("op") == "table":
+                            response = {"ok": True, "message": registry.table(msg.get("message", []))}
+                        else:
+                            response = {"ok": True, "devices": registry.handle(session, msg)}
                     except ValueError as exc:
                         response = {"ok": False, "error": str(exc)}
             except (ValueError, RecursionError):

@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from client import Client
+from client import Client, format_table
 from server import DEVICES, Registry, start
 
 
@@ -43,6 +43,20 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
                         other.get("unknown")
         await asyncio.to_thread(exercise)
 
+    async def test_table(self):
+        def exercise():
+            with Client("127.0.0.1", self.port) as c:
+                c.report("dobot", "busy", "작업1")
+                rows = c.table()["message"]
+                self.assertEqual([r["device"] for r in rows], list(DEVICES))
+                self.assertEqual(rows[1]["job_id"], "작업1")
+                self.assertIsNone(rows[0]["state"])
+                self.assertIn("작업1", format_table(rows))
+                self.assertEqual(len(c.table("dobot", "so101")["message"]), 2)
+                with self.assertRaisesRegex(ValueError, "invalid_selection"):
+                    c.table("other")
+        await asyncio.to_thread(exercise)
+
     async def test_framing_and_disconnect(self):
         reader, writer = await asyncio.open_connection("127.0.0.1", self.port)
         writer.write(b'bad\n{"op":"rep')
@@ -69,6 +83,7 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
             clock.monotonic.return_value = 100
             self.registry.handle(old, report)
             clock.monotonic.return_value = 106
+            self.assertIsNone(self.registry.table(["conveyor"])[0]["state"])
             self.assertEqual(self.registry.handle(old, {"op": "get"})["conveyor"]["connection"], "stale")
             self.registry.handle(new, dict(report, state="idle"))
             self.registry.disconnect(old)

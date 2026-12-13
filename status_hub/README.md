@@ -51,6 +51,28 @@ with Client("192.168.0.20") as hub:
 
 ## 통신 규격
 
+### 표 조회
+
+`python3 client.py 127.0.0.1`은 전체 표를 출력한다. IP 뒤에 `dobot conveyor`처럼
+장비 ID를 나열하면 해당 행만 표시한다. `--json`을 붙이면 서버 응답 원문을 들여쓰기해 출력한다.
+Python에서는 `hub.table()["message"]`로 전체 행을 받는다. 기존 `hub.get()`은 그대로 사용 가능하다.
+
+```json
+{"op":"table","request_id":"t1","message":[]}
+{"op":"table","request_id":"t2","message":["dobot"]}
+```
+
+빈 배열은 전체 장비를 뜻한다. 다음은 두 번째 요청의 응답 예시다.
+
+```json
+{"ok":true,"request_id":"t2","message":[{"device":"dobot","connection":"online","state":"busy","job_id":"job-001","age_ms":125}]}
+```
+
+age_ms는 마지막 보고 이후 경과한 밀리초다. stale 또는 offline이면 state와 job_id는 null로 표시한다.
+이전 보고 내용은 get으로 확인한다.
+
+### 상태 보고와 기존 조회
+
 UTF-8 JSON 한 줄에 요청 하나, 끝에 LF(\\n). 요청 본문은 최대 4096바이트.
 request_id는 요청마다 지정하고 job_id는 같은 공정에서 공유한다. 두 ID는 1~64자 문자열.
 job_id 생략 시 null이다. 아래는 한 연결에서 보내는 세 가지 요청이다.

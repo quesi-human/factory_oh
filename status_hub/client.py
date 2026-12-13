@@ -2,6 +2,7 @@
 import argparse
 import json
 import socket
+import unicodedata
 import uuid
 
 
@@ -28,7 +29,10 @@ class Client:
             raise ConnectionError("Response ID mismatch")
         if not reply["ok"]:
             raise ValueError(reply["error"])
-        return reply["devices"]
+        return reply if msg["op"] == "table" else reply["devices"]
+
+    def table(self, *devices):
+        return self.request(op="table", message=list(devices))
 
     def report(self, device, state, job_id=None):
         return self.request(op="report", device=device, state=state, job_id=job_id)
@@ -37,11 +41,29 @@ class Client:
         return self.request(op="get", **({} if device is None else {"device": device}))
 
 
+def format_table(rows):
+    def width(text):
+        return sum(0 if unicodedata.combining(c) else
+                   2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in text)
+
+    keys = ("device", "connection", "state", "job_id", "age_ms")
+    lines = [["장비", "연결", "상태", "작업 ID", "갱신 후(ms)"]]
+    lines.extend([str(row[k]) if row[k] is not None else "-" for k in keys] for row in rows)
+    widths = [max(map(width, col)) for col in zip(*lines)]
+    rendered = [" | ".join(v + " " * (w - width(v)) for v, w in zip(line, widths))
+                for line in lines]
+    rendered.insert(1, "-+-".join("-" * w for w in widths))
+    return "\n".join(rendered)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("host")
-    parser.add_argument("device", nargs="?")
+    parser.add_argument("devices", nargs="*")
+    parser.add_argument("--json", action="store_true", help="print the full JSON table response")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     with Client(args.host, args.port) as client:
-        print(json.dumps(client.get(args.device), indent=2, ensure_ascii=False))
+        reply = client.table(*args.devices)
+        print(json.dumps(reply, indent=2, ensure_ascii=False) if args.json
+              else format_table(reply["message"]))
