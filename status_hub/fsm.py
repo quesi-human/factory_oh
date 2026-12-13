@@ -1,0 +1,126 @@
+"""Single-cycle process coordinator. No hardware I/O."""
+import math
+import uuid
+
+BASIC = (
+    ("FEED", "dobot"),
+    ("TO_CAMERA", "conveyor"),
+    ("CLASSIFY", "jetson"),
+    ("SORT", "conveyor"),
+    ("DOCK", "turtlebot3"),
+    ("PICK", "so101"),
+    ("DELIVER", "turtlebot3"),
+    ("PLACE", "so101"),
+    ("RETURN", "turtlebot3"),
+)
+ADVANCED = (("DOCK", "turtlebot3"), ("REDETECT", "jetson")) + BASIC[5:]
+# Simulation defaults only. Confirm destinations against the actual layout.
+ROUTES = {"red": "A", "blue": "B"}
+
+
+def valid_target(value):
+    return isinstance(value, str) and value.isprintable() and 0 < len(value.strip()) <= len(value) <= 64
+
+
+class Process:
+    def __init__(self, timeout=30):
+        self.timeout = timeout
+        self.phase = "IDLE"
+        self.job_id = self.step_id = self.device = self.reason = None
+        self.context = {}
+        self.basic_passed = False
+
+    @property
+    def active(self):
+        return self.device is not None
+
+    def view(self):
+        return dict(phase=self.phase, job_id=self.job_id, step_id=self.step_id,
+                    device=self.device, reason=self.reason, context=self.context.copy())
+
+    def begin(self, request, rows, now):
+        if self.phase not in ("IDLE", "COMPLETE"):
+            raise ValueError("reset_or_finish_first")
+        if any(r["connection"] != "online" or r["state"] not in ("idle", "ready") for r in rows):
+            raise ValueError("devices_not_ready")
+        mode = request.get("mode", "basic")
+        context = {"mode": mode}
+        if mode == "advanced":
+            if not self.basic_passed or request.get("approved") is not True:
+                raise ValueError("basic_pass_and_approval_required")
+            target, destination = request.get("target"), request.get("destination")
+            if not valid_target(target) or destination not in ("A", "B"):
+                raise ValueError("invalid_plan")
+            context.update(target=target, destination=destination)
+        elif mode != "basic":
+            raise ValueError("invalid_mode")
+        self.steps = BASIC if mode == "basic" else ADVANCED
+        self.job_id = uuid.uuid4().hex
+        self.context = context
+        self.index = -1
+        self.advance(now)
+
+    def advance(self, now):
+        self.index += 1
+        if self.index == len(self.steps):
+            if self.steps is BASIC:
+                self.basic_passed = True
+            self.phase = "COMPLETE"
+            self.device = self.step_id = None
+            return
+        self.phase, self.device = self.steps[self.index]
+        self.step_id = uuid.uuid4().hex
+        self.deadline = now + self.timeout
+
+    def fault(self, reason):
+        self.reason = self.phase + "/" + reason
+        self.phase = "FAULT"
+        self.device = self.step_id = None
+
+    def check(self, rows, now):
+        if not self.active:
+            return
+        if now >= self.deadline:
+            self.fault("timeout")
+            return
+        for row in rows:
+            if row["connection"] != "online" or row["state"] in ("error", "stopped"):
+                self.fault(row["device"] + "/" + (row["state"] or row["connection"]))
+                return
+
+    def complete(self, msg, now):
+        if not self.active or (msg.get("device"), msg.get("job_id"), msg.get("step_id")) != (
+                self.device, self.job_id, self.step_id):
+            raise ValueError("unexpected_completion")
+        if now >= self.deadline:
+            self.fault("timeout")
+            return
+        result = msg.get("result", {})
+        if not isinstance(result, dict):
+            raise ValueError("invalid_result")
+        if result.get("success") is not True:
+            self.fault("action_failed")
+            return
+        if self.phase == "CLASSIFY":
+            color = result.get("color")
+            if not isinstance(color, str) or color not in ROUTES or result.get("confirmed") is not True:
+                self.fault("unknown_color")
+                return
+            self.context.update(color=color, destination=ROUTES[color])
+        elif self.phase == "REDETECT":
+            xyz = result.get("xyz")
+            if (result.get("target") != self.context["target"] or result.get("detected") is not True
+                    or not valid_target(result.get("frame")) or not isinstance(xyz, list)
+                    or len(xyz) != 3 or not all(type(n) in (int, float) and abs(n) < 1e308
+                                                and math.isfinite(n) for n in xyz)):
+                self.fault("target_unconfirmed")
+                return
+            self.context.update(xyz=xyz, frame=result["frame"])
+        elif self.phase in ("TO_CAMERA", "SORT") and result.get("arrived") is not True:
+            self.fault("arrival_unconfirmed")
+            return
+        elif self.phase in ("DOCK", "DELIVER", "RETURN") and (
+                result.get("arrived") is not True or result.get("stationary") is not True):
+            self.fault("position_unconfirmed")
+            return
+        self.advance(now)

@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import json
 import time
+from fsm import Process
 
 DEVICES = ("so101", "dobot", "conveyor", "turtlebot3")
 STATES = ("idle", "ready", "busy", "done", "error", "stopped")
@@ -10,9 +11,11 @@ LIMIT = 4096
 
 
 class Registry:
-    def __init__(self, ttl=6):
+    def __init__(self, ttl=6, process=None):
         self.ttl = ttl
         self.records = {}
+        self.process = process
+        self.devices = DEVICES + ("jetson",) if process else DEVICES
 
     def snapshot(self, device, now):
         record = self.records.get(device)
@@ -25,11 +28,11 @@ class Registry:
         return {"connection": connection, "last_report": report, "age_ms": int(age * 1000)}
 
     def table(self, selection):
-        if not isinstance(selection, list) or any(d not in DEVICES for d in selection):
+        if not isinstance(selection, list) or any(d not in self.devices for d in selection):
             raise ValueError("invalid_selection")
         now = time.monotonic()
         rows = []
-        for device in DEVICES:
+        for device in self.devices:
             if selection and device not in selection:
                 continue
             record = self.snapshot(device, now)
@@ -43,6 +46,49 @@ class Registry:
         for device, (owner, timestamp, report) in self.records.items():
             if owner is session:
                 self.records[device] = (None, timestamp, report)
+                if self.process and self.process.active:
+                    self.process.fault(device + "/offline")
+
+    def tick(self):
+        if self.process and self.process.active:
+            self.process.check(self.table([]), time.monotonic())
+
+    def dispatch(self, session, msg):
+        self.tick()
+        op = msg.get("op")
+        if op == "table":
+            reply = {"message": self.table(msg.get("message", []))}
+        elif op in ("get", "report"):
+            reply = {"devices": self.handle(session, msg)}
+            self.tick()
+        elif self.process and op in ("start", "finish", "abort", "reset", "status"):
+            reply = {}
+            p = self.process
+            if op == "start":
+                p.begin(msg, self.table([]), time.monotonic())
+            elif op == "finish":
+                device = msg.get("device")
+                if device not in self.devices or self.records.get(device, (None,))[0] is not session:
+                    raise ValueError("not_device_owner")
+                if self.records[device][2] != {"state": "busy", "job_id": p.job_id}:
+                    raise ValueError("busy_report_required")
+                p.complete(msg, time.monotonic())
+                if p.phase != "FAULT":
+                    self.records[device] = (session, time.monotonic(), {"state": "done", "job_id": p.job_id})
+            elif op in ("abort", "reset"):
+                if msg.get("job_id") != p.job_id:
+                    raise ValueError("wrong_job")
+                if op == "abort" and p.active:
+                    p.fault("aborted")
+                elif op == "reset" and p.phase == "FAULT":
+                    self.process = Process(p.timeout)
+                else:
+                    raise ValueError("invalid_transition")
+        else:
+            raise ValueError("invalid_op")
+        if self.process:
+            reply["fsm"] = self.process.view()
+        return reply
 
     def handle(self, session, msg):
         # Called without await on one event loop, so updates and reads are atomic.
@@ -50,8 +96,8 @@ class Registry:
         op = msg.get("op")
         device = msg.get("device")
         if op == "get" and "device" not in msg:
-            return {d: self.snapshot(d, now) for d in DEVICES}
-        if device not in DEVICES:
+            return {d: self.snapshot(d, now) for d in self.devices}
+        if device not in self.devices:
             raise ValueError("invalid_device")
         if op == "get":
             return {device: self.snapshot(device, now)}
@@ -67,6 +113,9 @@ class Registry:
         previous = self.records.get(device)
         if previous and previous[0] is not session and self.snapshot(device, now)["connection"] == "online":
             raise ValueError("device_in_use")
+        if self.process and self.process.active and msg["state"] == "busy":
+            if job != self.process.job_id or device != self.process.device:
+                raise ValueError("unexpected_busy")
         self.records[device] = (session, now, {"state": msg["state"], "job_id": job})
         return {device: self.snapshot(device, now)}
 
@@ -93,10 +142,7 @@ async def serve_client(reader, writer, registry):
                 else:
                     request_id = msg["request_id"]
                     try:
-                        if msg.get("op") == "table":
-                            response = {"ok": True, "message": registry.table(msg.get("message", []))}
-                        else:
-                            response = {"ok": True, "devices": registry.handle(session, msg)}
+                        response = {"ok": True, **registry.dispatch(session, msg)}
                     except ValueError as exc:
                         response = {"ok": False, "error": str(exc)}
             except (ValueError, RecursionError):
@@ -120,11 +166,15 @@ async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--fsm", action="store_true")
     args = parser.parse_args()
-    server = await start(args.host, args.port, Registry())
+    registry = Registry(process=Process() if args.fsm else None)
+    server = await start(args.host, args.port, registry)
     async with server:
         print("Listening:", [s.getsockname() for s in server.sockets], flush=True)
-        await server.serve_forever()
+        while True:
+            await asyncio.sleep(0.2)
+            registry.tick()
 
 
 if __name__ == "__main__":

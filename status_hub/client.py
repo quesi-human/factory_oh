@@ -29,7 +29,11 @@ class Client:
             raise ConnectionError("Response ID mismatch")
         if not reply["ok"]:
             raise ValueError(reply["error"])
-        return reply if msg["op"] == "table" else reply["devices"]
+        return reply["devices"] if msg["op"] in ("get", "report") else reply
+
+    def finish(self, step, **result):
+        return self.request(op="finish", device=step["device"], step_id=step["step_id"],
+                            job_id=step["job_id"], result=result)["fsm"]
 
     def table(self, *devices):
         return self.request(op="table", message=list(devices))
@@ -67,3 +71,5 @@ if __name__ == "__main__":
         reply = client.table(*args.devices)
         print(json.dumps(reply, indent=2, ensure_ascii=False) if args.json
               else format_table(reply["message"]))
+        if not args.json and "fsm" in reply:
+            print("FSM", json.dumps(reply["fsm"], ensure_ascii=False))

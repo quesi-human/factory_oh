@@ -1,11 +1,62 @@
 # 라즈베리 파이 장비 상태 서버
 
 Python 3.9 이상, 외부 패키지 없음. status_hub 폴더에서 실행한다.
-상태 공유 전용이며 장비 동작 명령은 보내지 않는다. 네 장비의 제어 프로그램이
+기본 모드는 상태 공유 전용이다. 선택적으로 아래 FSM 모드를 사용할 수 있다. 네 장비의 제어 프로그램이
 각각 TCP 클라이언트 역할을 한다. USB나 GPIO 장비는 연결된 제어 컴퓨터에서
 해당 장비용 클라이언트를 실행한다.
 
-## PC 또는 Pi에서 모의 시험
+## 공정 FSM 모의 시험
+
+PPT 5~8쪽과 10쪽을 기준으로 한다. `python3 demo_fsm.py`는 임시 로컬 TCP 서버와
+가상 장비 5개를 생성해 기본 공정과 승인된 도전 공정을 순서대로 시연하고 종료한다.
+자동 검증은 `python3 -m unittest -v`로 실행한다.
+
+별도 실행 시 `python3 server.py --fsm`으로 서버를 열고 다른 터미널에서
+`python3 client.py 127.0.0.1 --json`으로 조회한다. 기존 message 배열에 jetson 행이
+추가되고 최상위 fsm에 phase, device, job_id, step_id, context, reason이 담긴다.
+기존 demo.py는 상태 공유만 시험하며 FSM을 시작하지 않는다.
+
+| 단계 | 담당 | 성공 외 추가 완료 조건 |
+|---|---|---|
+| FEED | dobot | 투입 완료 |
+| TO_CAMERA | conveyor | 촬영 위치 센서 arrived=true |
+| CLASSIFY | jetson | confirmed=true 및 color가 red 또는 blue |
+| SORT | conveyor | 분기 후 인계 위치 센서 arrived=true |
+| DOCK | turtlebot3 | 인계 위치 arrived=true, stationary=true |
+| PICK | so101 | 집기 완료 |
+| DELIVER | turtlebot3 | 배송 위치 arrived=true, stationary=true |
+| PLACE | so101 | 내려놓기 완료 |
+| RETURN | turtlebot3 | 출발점 arrived=true, stationary=true |
+
+### 장비 프로그램 연동
+
+1. 다섯 클라이언트가 각각 연결을 유지하고 idle 또는 ready를 보고한다. 전체 공정 중
+   대기 중인 장비도 2초마다 상태를 갱신한다. 조회만 해서는 갱신되지 않는다.
+2. 운영 클라이언트가 `hub.request(op="start", mode="basic")`을 호출한다.
+3. 각 장비가 `step = hub.table()["fsm"]`을 조회한다. 자기 device와 일치하는 새 step_id만
+   한 번 처리한다. 로봇팔 클라이언트는 TurtleBot에서 실행하는 SO-101 어댑터를 가정한다.
+4. 같은 연결에서 `hub.report(step["device"], "busy", step["job_id"])`를 보고한다.
+   성공을 확인한 뒤 `hub.finish(step, success=True, arrived=True)`처럼 위 표에 맞는 필드를
+   전달한다. 실패하면 success=False 또는 error를 보고한다. 단순 done 보고는 전이시키지 않는다.
+   finish 응답의 phase를 확인한다. 요청 처리 성공과 공정 성공은 별개다.
+5. 복귀 후 COMPLETE가 된다. 재시작 전 각 장비는 준비 상태를 다시 보고한다.
+
+2차는 같은 서버에서 기본 공정이 완료된 뒤 외부 작업자 승인 화면에서 확인한 계획으로만
+`hub.request(op="start", mode="advanced", approved=True, target="box-1", destination="B")`를
+보낸다. DOCK → REDETECT → PICK → DELIVER → PLACE → RETURN 순서다. Jetson의 REDETECT 결과에
+success=True, detected=True, 동일 target, 좌표계 frame, 유한한 숫자 3개의 xyz가 필요하다.
+승인 여부는 송신자가 제공한다. 사용자 인증이나 영상 분석, 실제 좌표 보정, 주행 제어는 포함하지 않는다.
+
+### 실패와 복구
+
+보고 만료(6초), 연결 종료, error/stopped, 단계 제한(30초), 판정·위치 미확정 시 FAULT로
+다음 단계 발행을 차단한다. `hub.request(op="abort", job_id=job)`으로도 중단할 수 있다.
+물리적 정지 기능은 장비 제어기가 담당한다. 장비 정지와 원인 해소를 확인한 뒤
+`hub.request(op="reset", job_id=job)`으로 초기화한다. job은 해당 작업 ID이다.
+초기화·재시작 후에는 1차부터 재검증한다. 적색 A, 청색 B와 30초는 모의 시험값이다.
+실기 적용 전 fsm.py의 ROUTES, Process의 timeout과 장비별 판정 기준을 확인한다.
+
+## PC 또는 Pi에서 상태 공유 모의 시험
 
 서로 다른 터미널에서 순서대로 실행한다. Windows에서는 python3 대신 python을 사용할 수 있다.
 
