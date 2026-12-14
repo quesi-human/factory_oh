@@ -1,0 +1,23 @@
+{
+  "step_solids": 7,
+  "stl_triangles": 26442,
+  "bounds_mm": [
+    [
+      -8.6647,
+      -41.0,
+      0.0
+    ],
+    [
+      396.2345,
+      41.0,
+      272.1278
+    ]
+  ],
+  "extent_mm": [
+    404.8992,
+    82.0,
+    272.1278
+  ],
+  "intersections_mm3": [],
+  "closed": true
+}

@@ -1,0 +1,9 @@
+model,part,parent,type,x_mm,y_mm,z_mm,axis_x,axis_y,axis_z,lower_rad,upper_rad
+WafflePi,Left,Body,continuous,0,143.5,33,0,1,0,,
+WafflePi,Right,Body,continuous,0,-143.5,33,0,1,0,,
+SO101,J1_Shoulder_pan,J0_Base,revolute,38.8353,0,62.4,0,0,-1,-1.91986,1.91986
+SO101,J2_Shoulder_lift,J1_Shoulder_pan,revolute,69.2345,-18.2778,116.6,0,1,0,-1.74533,1.74533
+SO101,J3_Elbow_flex,J2_Shoulder_lift,revolute,97.2345,-18.2778,229.17,0,1,0,-1.69,1.69
+SO101,J4_Wrist_flex,J3_Elbow_flex,revolute,232.1345,-18.2778,234.37,0,1,0,-1.65806,1.65806
+SO101,J5_Wrist_roll_fixed_finger,J4_Wrist_flex,revolute,293.2345,-0.1778,234.37,-1,0,0,-2.74385,2.84121
+SO101,J6_Moving_jaw,J5_Wrist_roll_fixed_finger,revolute,316.6345,17.6170,255.4610,0,-0.998815,-0.048660,-0.174533,1.74533
