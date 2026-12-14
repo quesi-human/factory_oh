@@ -98,6 +98,40 @@ class ProcessTests(unittest.TestCase):
         self.hub.tick()
         self.assertEqual(self.p.reason, "FEED/timeout")
 
+    def reach_pick(self):
+        self.begin()
+        self.finish()
+        self.finish(arrived=True)
+        self.finish(color="red", confirmed=True)
+        self.finish(arrived=True)
+        self.finish(arrived=True, stationary=True)
+
+    def test_pick_requires_hold(self):
+        self.reach_pick()
+        self.finish()
+        self.assertEqual(self.p.reason, "PICK/grip_unconfirmed")
+
+    def test_hold_loss(self):
+        self.reach_pick()
+        self.finish(holding=True)
+        self.assertEqual(self.hub.table(["so101"])[0]["state"], "holding")
+        self.report("so101", "idle")
+        self.assertEqual(self.p.reason, "DELIVER/hold_lost")
+
+    def test_hold_other_job(self):
+        self.reach_pick()
+        self.finish(holding=True)
+        self.hub.dispatch(self.sessions["so101"], dict(op="report", device="so101",
+                                                       state="holding", job_id="other"))
+        self.assertEqual(self.p.reason, "DELIVER/hold_lost")
+
+    def test_unconfirmed_release(self):
+        self.reach_pick()
+        self.finish(holding=True)
+        self.finish(arrived=True, stationary=True)
+        self.finish()
+        self.assertEqual(self.p.reason, "PLACE/release_unconfirmed")
+
     def test_stale_before_refresh(self):
         self.begin()
         self.hub.ttl = 0

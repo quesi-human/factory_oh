@@ -34,6 +34,7 @@ def simulate(port, emit=print):
                     raise RuntimeError("step changed")
                 client.report(name, "busy", step["job_id"])
                 result = {
+                    "PICK": {"holding": True}, "PLACE": {"released": True},
                     "TO_CAMERA": {"arrived": True}, "SORT": {"arrived": True},
                     "CLASSIFY": {"color": "red", "confirmed": True},
                     "REDETECT": {"target": "box-1", "detected": True,

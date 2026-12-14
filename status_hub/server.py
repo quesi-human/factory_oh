@@ -6,7 +6,7 @@ import time
 from fsm import Process
 
 DEVICES = ("so101", "dobot", "conveyor", "turtlebot3")
-STATES = ("idle", "ready", "busy", "done", "error", "stopped")
+STATES = ("idle", "ready", "busy", "done", "error", "stopped", "holding")
 LIMIT = 4096
 
 
@@ -72,9 +72,11 @@ class Registry:
                     raise ValueError("not_device_owner")
                 if self.records[device][2] != {"state": "busy", "job_id": p.job_id}:
                     raise ValueError("busy_report_required")
+                phase = p.phase
                 p.complete(msg, time.monotonic())
                 if p.phase != "FAULT":
-                    self.records[device] = (session, time.monotonic(), {"state": "done", "job_id": p.job_id})
+                    state = "holding" if phase == "PICK" else "done"
+                    self.records[device] = (session, time.monotonic(), {"state": state, "job_id": p.job_id})
             elif op in ("abort", "reset"):
                 if msg.get("job_id") != p.job_id:
                     raise ValueError("wrong_job")
@@ -116,6 +118,8 @@ class Registry:
         if self.process and self.process.active and msg["state"] == "busy":
             if job != self.process.job_id or device != self.process.device:
                 raise ValueError("unexpected_busy")
+        if msg["state"] == "holding" and device != "so101":
+            raise ValueError("invalid_state")
         self.records[device] = (session, now, {"state": msg["state"], "job_id": job})
         return {device: self.snapshot(device, now)}
 

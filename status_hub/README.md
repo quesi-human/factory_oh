@@ -1,5 +1,10 @@
 # 라즈베리 파이 장비 상태 서버
 
+**[팀 통신 규약과 실행 예제](PROTOCOL.md)** · [모의 배치 설정](layout.json)
+
+서버와 기본 데모는 표준 라이브러리만 사용한다. OpenCV 모의 통합은
+`python -m pip install -r requirements-vision.txt` 후 `python trial.py`로 실행한다.
+
 Python 3.9 이상, 외부 패키지 없음. status_hub 폴더에서 실행한다.
 기본 모드는 상태 공유 전용이다. 선택적으로 아래 FSM 모드를 사용할 수 있다. 네 장비의 제어 프로그램이
 각각 TCP 클라이언트 역할을 한다. USB나 GPIO 장비는 연결된 제어 컴퓨터에서
@@ -23,9 +28,9 @@ PPT 5~8쪽과 10쪽을 기준으로 한다. `python3 demo_fsm.py`는 임시 로�
 | CLASSIFY | jetson | confirmed=true 및 color가 red 또는 blue |
 | SORT | conveyor | 분기 후 인계 위치 센서 arrived=true |
 | DOCK | turtlebot3 | 인계 위치 arrived=true, stationary=true |
-| PICK | so101 | 집기 완료 |
+| PICK | so101 | holding=true로 파지 확인 |
 | DELIVER | turtlebot3 | 배송 위치 arrived=true, stationary=true |
-| PLACE | so101 | 내려놓기 완료 |
+| PLACE | so101 | released=true로 놓기 확인 |
 | RETURN | turtlebot3 | 출발점 arrived=true, stationary=true |
 
 ### 장비 프로그램 연동
@@ -141,7 +146,7 @@ job_id 생략 시 null이다. 아래는 한 연결에서 보내는 세 가지 �
 ```
 
 - 장비 ID는 so101, dobot, conveyor, turtlebot3이다.
-- 상태는 idle(대기), ready(준비), busy(작업 중), done(완료), error(오류), stopped(정지)이다.
+- 상태는 idle(대기), ready(준비), busy(작업 중), holding(SO-101 파지 유지), done(완료), error(오류), stopped(정지)이다.
 - 최초 보고가 장비 등록이다. 하나의 연결은 한 장비만 보고할 수 있다. 다른 연결에서 같은 장비로 보고하면 device_in_use 오류가 반환된다. 기존 연결이 끊기거나 stale이면 인계 가능하다.
 - 조회는 보고 시각을 갱신하지 않는다. 마지막 보고 후 6초 이상이면 stale, 연결 종료 또는 미등록이면 offline이다. 60초간 요청이 없으면 연결을 닫는다.
 - last_report는 과거 값일 수 있다. online이고 현재 job_id가 일치할 때만 해당 작업의 상태로 사용한다. 미등록 시 last_report와 age_ms는 null이다.

@@ -1,0 +1,11 @@
+{
+  "profile": "simulation",
+  "area_mm": [2000, 2000],
+  "home": "upper_right_handoff",
+  "handoff": "upper_right_handoff",
+  "conveyor": "left_to_right",
+  "branch": "virtual",
+  "routes": {"red": "A", "blue": "B"},
+  "stations": {"A": "lower_left_1", "B": "lower_right_2"},
+  "measured_poses": null
+}

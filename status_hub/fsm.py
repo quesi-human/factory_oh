@@ -1,6 +1,8 @@
 """Single-cycle process coordinator. No hardware I/O."""
 import math
 import uuid
+import json
+from pathlib import Path
 
 BASIC = (
     ("FEED", "dobot"),
@@ -15,7 +17,10 @@ BASIC = (
 )
 ADVANCED = (("DOCK", "turtlebot3"), ("REDETECT", "jetson")) + BASIC[5:]
 # Simulation defaults only. Confirm destinations against the actual layout.
-ROUTES = {"red": "A", "blue": "B"}
+LAYOUT = json.loads(Path(__file__).with_name("layout.json").read_text(encoding="utf-8"))
+ROUTES = LAYOUT["routes"]
+if set(ROUTES) != {"red", "blue"} or set(ROUTES.values()) != {"A", "B"}:
+    raise ValueError("invalid_layout_routes")
 
 
 def valid_target(value):
@@ -87,6 +92,11 @@ class Process:
             if row["connection"] != "online" or row["state"] in ("error", "stopped"):
                 self.fault(row["device"] + "/" + (row["state"] or row["connection"]))
                 return
+            if row["device"] == "so101" and self.phase in ("DELIVER", "PLACE"):
+                allowed = ("holding", "busy") if self.phase == "PLACE" else ("holding",)
+                if row["state"] not in allowed or row["job_id"] != self.job_id:
+                    self.fault("hold_lost")
+                    return
 
     def complete(self, msg, now):
         if not self.active or (msg.get("device"), msg.get("job_id"), msg.get("step_id")) != (
@@ -100,6 +110,12 @@ class Process:
             raise ValueError("invalid_result")
         if result.get("success") is not True:
             self.fault("action_failed")
+            return
+        if self.phase == "PICK" and result.get("holding") is not True:
+            self.fault("grip_unconfirmed")
+            return
+        if self.phase == "PLACE" and result.get("released") is not True:
+            self.fault("release_unconfirmed")
             return
         if self.phase == "CLASSIFY":
             color = result.get("color")

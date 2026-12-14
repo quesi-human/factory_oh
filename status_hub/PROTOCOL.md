@@ -1,0 +1,117 @@
+# 장비 통신 규약 v1.1 · 2026-12-14
+
+서버는 장비의 최근 상태와 한 번에 한 작업의 진행 단계를 관리한다. 장비가 서버를 조회하고 자기 단계만 실행한다. v1.1에서는 기존 PICK·PLACE 클라이언트도 holding·released를 추가해야 한다. 기존 조회 형식은 유지한다.
+
+## 1. PC에서 먼저 확인하기
+
+status_hub에서 Python 3.9 이상으로 실행한다. 새 가상환경을 권장한다.
+
+```sh
+python -m pip install -r requirements-vision.txt
+python -m unittest -v
+python trial.py --sample red
+python trial.py --sample blue
+python trial.py --sample mixed
+```
+
+trial.py는 별도 임시 포트에서 가상 장비 5대와 서버를 실행한다. 빨강은 A, 파랑은 B에서 기본·도전 공정이 COMPLETE가 된다. mixed와 empty는 CLASSIFY에서 FAULT가 되고 종료 코드 1을 반환한다. 도전 공정 승인은 이 격리 시험 안에서만 자동 입력한다.
+
+개별 실행 시 아래 첫 6줄은 각각 다른 터미널에서 계속 켜 둔다. 모의 장비는 같은 PC의 시험 전용 서버에서만 사용한다.
+
+```sh
+python server.py --fsm
+python mock_device.py dobot
+python mock_device.py conveyor
+python mock_device.py jetson --sample blue
+python mock_device.py turtlebot3
+python mock_device.py so101
+```
+
+추가 터미널에서 순서대로 실행한다. 기본 공정이 끝나고 모두 ready로 돌아온 뒤 마지막 명령을 실행한다. 화면에서 계획을 확인하고 승인이라고 입력해야 전송된다.
+
+```sh
+python client.py 127.0.0.1
+python plan.py basic
+python client.py 127.0.0.1 --json
+python plan.py "파란 공을 작업대 2로 옮겨"
+```
+
+## 2. 공통 규칙
+
+- TCP 8765, UTF-8 JSON 객체 하나마다 LF 한 개. 요청 본문 최대 4096바이트. 한 번의 recv가 메시지 하나라는 보장이 없으므로 LF까지 버퍼링한다.
+- 서버 기본 주소는 127.0.0.1이다. Pi에서는 전용망 IP를 지정해 `python3 server.py --fsm --host <Pi의 IP>`로 실행한다. 인증·암호화·권한 분리가 없어 인터넷에 노출하지 않는다.
+- 제어기별 TCP 연결 하나를 유지한다. 한 연결은 한 장비만 등록하며 같은 장비의 동시 등록을 거절한다. 첫 report가 등록이다. 소켓 한 개에는 한 번에 하나의 요청만 보낸다.
+- request_id는 매 요청마다 새로 생성하는 1~64자 문자열이다. 응답에서 같은 ID와 ok를 확인한다. job_id는 서버가 start 때 발급하고 step_id는 단계마다 새로 발급한다. 둘을 임의로 만들지 않는다.
+- 상태가 바뀔 때와 2초마다 report한다. 긴 동작 중에도 통신 루프를 유지한다. 마지막 보고 후 6초 이상이면 stale, 연결 종료 시 offline이다. 조회는 보고 시각을 갱신하지 않는다. 60초 동안 요청이 없으면 연결을 닫는다.
+- 모터와 센서는 각 제어기가 담당한다. 서버의 FAULT는 후속 공정 발행을 막는다. 장비 정지나 파지 유지 자체를 보장하지 않는다.
+
+## 3. 요청 목록
+
+모든 요청에 op와 request_id가 필요하다. 모든 정상 응답은 ok=true와 request_id를 포함하며 FSM 모드에서는 fsm도 포함한다.
+
+| op | 추가 요청 필드 | 응답과 조건 |
+|---|---|---|
+| report | device, state, 작업 중 job_id | devices에 해당 장비의 마지막 보고 |
+| get | device 생략 가능 | devices에 단일 또는 전체 상태와 직전 보고 |
+| table | message에 장비 ID 배열, 전체는 [] | message에 행 배열, FSM 모드에서 jetson 포함 |
+| status | 없음 | fsm만 조회 |
+| start | mode=basic 또는 advanced | 전 장비 online 및 idle/ready일 때만 시작 |
+| finish | device, job_id, step_id, result | 해당 장비의 busy 보고와 일치해야 전이 |
+| abort | job_id | 진행 중인 작업을 FAULT로 전환 |
+| reset | job_id | FAULT 해제, IDLE로 복귀. 1차부터 재검증 |
+
+table의 각 행은 device, connection, state, job_id, age_ms로 구성된다. connection이 online이 아니면 state와 job_id는 null이다. fsm은 phase, device, job_id, step_id, context, reason을 갖는다. context에서 목적지 destination과 색상 color 등을 읽는다.
+
+## 4. 담당 장비와 완료 조건
+
+각 담당자는 fsm.device가 자신이고 새 step_id인지 확인한 뒤 busy를 보고한다. 동일 단계의 물리 동작은 한 번만 실행한다. 모든 성공 result에 success=true가 필요하다.
+
+| 순서 | 단계 | device | 추가 성공 필드와 의미 |
+|---|---|---|---|
+| 1 | FEED | dobot | 투입 완료 시 성공 |
+| 2 | TO_CAMERA | conveyor | arrived=true, 촬영 센서 도착 |
+| 3 | CLASSIFY | jetson | confirmed=true, color=red 또는 blue |
+| 4 | SORT | conveyor | arrived=true, 지정 인계부 도착 |
+| 5 | DOCK | turtlebot3 | arrived=true, stationary=true |
+| 6 | PICK | so101 | holding=true, 파지 확인 |
+| 7 | DELIVER | turtlebot3 | arrived=true, stationary=true, 배송지 정차 |
+| 8 | PLACE | so101 | released=true, 물체 놓기 확인 |
+| 9 | RETURN | turtlebot3 | arrived=true, stationary=true, 원점 복귀 |
+
+PICK 성공 직후 서버가 so101을 holding으로 기록한다. 배송 중에는 SO-101이 같은 job_id로 holding을 계속 보고한다. PLACE 전까지 임의로 그리퍼를 열지 않는다. 물체를 놓치면 즉시 error를 보고한다. PLACE가 배정되면 busy로 전환하고 놓기 완료 후 finish한다. done 보고만으로는 다음 단계가 열리지 않는다.
+
+## 5. 메시지 예시
+
+아래 ID는 설명용이다. 실제로는 status 응답에서 받은 값을 쓴다. 각 줄은 해당 시점의 별도 요청이다.
+
+```json
+{"op":"table","request_id":"1","message":[]}
+{"op":"report","request_id":"2","device":"so101","state":"ready"}
+{"op":"start","request_id":"3","mode":"basic"}
+{"op":"status","request_id":"4"}
+{"op":"report","request_id":"5","device":"so101","state":"busy","job_id":"J"}
+{"op":"finish","request_id":"6","device":"so101","job_id":"J","step_id":"P","result":{"success":true,"holding":true}}
+{"op":"report","request_id":"7","device":"so101","state":"holding","job_id":"J"}
+```
+
+오류 예시
+
+```json
+{"ok":false,"request_id":"6","error":"unexpected_completion"}
+```
+
+ok=true는 요청이 처리됐다는 뜻이다. 동작 실패 시에도 fsm.phase가 FAULT일 수 있으므로 reason을 확인한다. 장비 오등록은 not_device_owner, busy 누락은 busy_report_required, 이전 단계 응답은 unexpected_completion이다. 응답 유실 시 다시 조회하고 동작을 무조건 반복하지 않는다. 작업 중 연결 단절, 보고 만료, error/stopped, 30초 초과, 파지 상실은 FAULT로 처리한다. 원인 해소와 현장 확인 후 reset한다.
+
+## 6. 도전 공정과 영상 검증
+
+같은 서버에서 기본 공정이 완료된 뒤 외부 승인 결과를 보낸다. 서버는 승인 값 자체만 검사하므로 승인자 인증은 별도다.
+
+```json
+{"op":"start","request_id":"8","mode":"advanced","approved":true,"target":"blue-circle","destination":"B"}
+```
+
+DOCK → REDETECT → PICK → DELIVER → PLACE → RETURN 순이다. REDETECT는 jetson이 success, detected, 동일 target, 좌표계 frame, 숫자 세 개의 xyz를 반환한다. 실기 좌표계·단위·보정은 아직 미확정이다. mock_only 좌표는 통신 시험용 상수이며 실제 장비에 전달하면 안 된다.
+
+- `python vision.py`로 합성 예제를 실행한다. `python vision.py sample.mp4 --roi 0 0 320 240`은 영상의 지정 영역을 프레임별로 분류한다. PNG/JPEG도 지원한다.
+- `python mock_device.py jetson --fixed fixed.png --top top.png`로 두 시점의 정지 영상을 넣을 수 있다. 색상·모양 후보가 각 시점에 하나씩 있을 때만 일치로 본다. center_px는 픽셀 중심이며 로봇 좌표가 아니다. coverage는 관심 영역 대비 검출 면적 비율이다.
+- HSV 임계값과 원형도는 합성 시험용이다. 실제 조명과 고정 카메라 샘플로 재조정한다. 현재 한국어 파서는 빨강·파랑, 공·블록과 A·B 한 곳을 지정하는 문장만 처리한다. 모호하거나 여러 배송을 요구하는 문장은 실행하지 않는다.
