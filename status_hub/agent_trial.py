@@ -1,4 +1,3 @@
-"""Isolated test with a local model. Automatic approval only for this exact fixture."""
 import asyncio
 import threading
 import time

@@ -1,4 +1,3 @@
-"""Simulated devices only. Never connect this demo to a live equipment server."""
 import argparse
 from contextlib import ExitStack
 import time

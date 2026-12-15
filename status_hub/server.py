@@ -1,4 +1,3 @@
-"""TCP status registry. Run on a trusted, isolated robot LAN."""
 import argparse
 import asyncio
 import json
@@ -93,7 +92,6 @@ class Registry:
         return reply
 
     def handle(self, session, msg):
-        # Called without await on one event loop, so updates and reads are atomic.
         now = time.monotonic()
         op = msg.get("op")
         device = msg.get("device")
@@ -135,7 +133,7 @@ async def serve_client(reader, writer, registry):
             try:
                 line = await asyncio.wait_for(reader.readline(), timeout=60)
             except ValueError:
-                break  # Oversized frame. Close without processing any prefix.
+                break
             if not line or not line.endswith(b"\n"):
                 break
             request_id = None

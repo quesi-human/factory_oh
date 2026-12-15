@@ -1,4 +1,3 @@
-"""Loopback-only simulator. Never use on a live controller."""
 import argparse
 import time
 
@@ -18,7 +17,6 @@ def camera_result(step, label, fixed=None, top=None):
         top = vision.sample(label)
     result = vision.match_views(fixed, top, step["context"]["target"])
     if result["detected"]:
-        # Synthetic coordinates for protocol tests only, NOT camera calibration.
         result.update(frame="mock_only", xyz=[1, 2, 3])
     return result
 
@@ -26,7 +24,7 @@ def camera_result(step, label, fixed=None, top=None):
 def run_device(device, port, label="red", stop=None, fixed=None, top=None, delay=0.25, obstacles=()):
     twin = DeviceTwin(obstacles)
     if device == "jetson":
-        import vision  # load before advertising readiness
+        import vision
     with Client("127.0.0.1", port) as hub:
         hub.report(device, "ready")
         state, job, last = "ready", None, None

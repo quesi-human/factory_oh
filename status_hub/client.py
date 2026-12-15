@@ -1,4 +1,3 @@
-"""One persistent TCP connection per device. Use one caller per Client."""
 import argparse
 import json
 import socket

@@ -1,4 +1,3 @@
-"""Pure simulation. Reopen a copy of the saved station in a new RoboDK process."""
 import json, sys, math, time
 from pathlib import Path
 sys.path.insert(0,r"C:\RoboDK\Python")

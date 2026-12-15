@@ -1,4 +1,3 @@
-"""Run an isolated TCP simulation, never connected to a deployed server."""
 import asyncio
 from contextlib import ExitStack
 from client import Client

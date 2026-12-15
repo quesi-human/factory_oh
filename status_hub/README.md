@@ -98,7 +98,7 @@ with Client("192.168.0.20") as hub:
     hub.report("dobot", "ready", "job-001")
     belt = hub.get("conveyor")["conveyor"]
     print(belt["connection"], belt["last_report"])
-    print(hub.get())  # 전체 조회
+    print(hub.get())
 ```
 
 예시가 끝나면 연결이 닫힌다. 실제 프로그램은 with 안에서 보고와 조회를 반복한다.

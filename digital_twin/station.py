@@ -1,4 +1,3 @@
-"""Build a separate, simulation-only RoboDK station using local meshes."""
 from pathlib import Path
 import sys, json
 sys.path.insert(0, r"C:\RoboDK\Python")

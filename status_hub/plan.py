@@ -1,4 +1,3 @@
-"""Restricted Korean instruction grammar for the simulation."""
 import argparse
 import re
 from client import Client

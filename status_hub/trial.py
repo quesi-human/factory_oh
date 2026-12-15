@@ -1,4 +1,3 @@
-"""Isolated loopback integration test with five independent polling clients."""
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import threading
@@ -30,7 +29,7 @@ def exercise(port, label, emit):
                     hub.request(op="start", mode=mode)
                 else:
                     text = "파란 공을 작업대 2로 옮겨" if label == "blue" else "빨간 블록을 작업대 1로 옮겨"
-                    approve(hub, text, ask=lambda _: "승인")  # isolated simulation only
+                    approve(hub, text, ask=lambda _: "승인")
                 while True:
                     reply = hub.table()
                     fsm = reply["fsm"]

@@ -1,4 +1,3 @@
-"""HSV sample detector. Pixel coordinates are never robot poses."""
 import argparse
 import json
 from pathlib import Path
@@ -52,7 +51,6 @@ def classify(image, roi=None):
 
 
 def match_views(fixed, top, target):
-    # Restricted to one unambiguous color/shape match in each view.
     result = {"target": target, "detected": False}
     for key, image in (("fixed_px", fixed), ("top_px", top)):
         matches = [c for c in candidates(image) if c["color"]+"-"+c["shape"] == target]

@@ -1,4 +1,3 @@
-"""Simulation only. Coordinates in mm from the lower left. No driver output."""
 import heapq
 import json
 from pathlib import Path
@@ -9,7 +8,6 @@ FIXED = {"Dobot": (50, 1500, 450, 1900), "Belt": (500, 1625, 1350, 1875),
          "A": (100, 50, 600, 350), "B": (1400, 50, 1900, 350)}
 BLOCK = (1600, 1000, 1700, 1060)
 STEP = 50
-# 243 mm bounding radius of the folded CAD plus 27 mm simulation clearance.
 RADIUS = 270
 
 
@@ -27,7 +25,6 @@ def route(start, end, extra=()):
     if not free(start,extra) or not free(end,extra):
         return []
     if {start,end} == {HOME,GOALS["A"]}:
-        # Prefer the central aisle over passing directly in front of station B.
         first,last=(start[0],1050),(end[0],1050)
         legs=[route(start,first,extra),route(first,last,extra),route(last,end,extra)]
         if all(legs):
@@ -62,7 +59,6 @@ def route(start, end, extra=()):
 
 
 def replan(path, index, observed):
-    """Stop at the current waypoint if the remaining route cannot be replaced."""
     here=path[index]
     replacement=route(here,path[-1],observed)
     if not replacement:

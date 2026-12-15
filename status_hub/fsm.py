@@ -1,4 +1,3 @@
-"""Single-cycle process coordinator. No hardware I/O."""
 import math
 import uuid
 import json
@@ -16,7 +15,6 @@ BASIC = (
     ("RETURN", "turtlebot3"),
 )
 ADVANCED = (("DOCK", "turtlebot3"), ("REDETECT", "jetson")) + BASIC[5:]
-# Simulation defaults only. Confirm destinations against the actual layout.
 LAYOUT = json.loads(Path(__file__).with_name("layout.json").read_text(encoding="utf-8"))
 ROUTES = LAYOUT["routes"]
 if set(ROUTES) != {"red", "blue"} or set(ROUTES.values()) != {"A", "B"}:

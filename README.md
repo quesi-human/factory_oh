@@ -1,0 +1,72 @@
+# Factory OH
+
+컨베이어에 투입한 물체를 색상별로 분류하고, SO-101을 장착한 TurtleBot3 Waffle Pi가 작업대까지 배송하는 프로젝트입니다. 기본 공정에서는 빨간 물체를 왼쪽 작업대 A로, 파란 물체를 오른쪽 작업대 B로 보냅니다. 대화 모드에서는 작업자가 물체와 목적지를 지정할 수 있습니다.
+
+<img src="digital_twin/Mobile/Preview.png" width="460" alt="SO-101과 TurtleBot3 Waffle Pi 조립 모델">
+
+## PC에서 실행
+
+Python 3.9 이상이 필요합니다. 아래 명령은 저장소 루트에서 시작합니다.
+
+```sh
+cd status_hub
+python demo_fsm.py
+```
+
+임시 TCP 서버와 가상 장비 5대가 실행됩니다. 기본 공정과 작업자 승인 과정을 모사한 배송 공정이 각각 `COMPLETE`로 끝나면 정상입니다.
+
+### 색상 분류와 배송
+
+```sh
+python -m pip install -r requirements-vision.txt
+python trial.py --sample red
+python trial.py --sample blue
+python trial.py --sample mixed
+python -m unittest -v
+```
+
+`mixed`는 두 물체가 동시에 보이는 상황입니다. 이때는 컨베이어 분기를 보류하고 `CLASSIFY/unknown_color`로 종료합니다. 종료 코드 1이 예상 결과입니다.
+
+### 한국어 명령
+
+Ollama가 실행 중인 PC에서 다음 명령을 사용합니다.
+
+```sh
+ollama pull qwen3.5:2b
+python agent.py
+```
+
+“파란 공 좀 옮겨줄래?”라고 입력한 뒤 “오른쪽 작업대에 부탁해”, “아니 왼쪽으로 바꿔 줘”처럼 목적지를 정하거나 변경할 수 있습니다. 기본 실행에서는 계획만 표시합니다.
+
+`python agent_trial.py`는 상태 조회, 기본 분류, 파란 공 배송을 순서대로 시험합니다. 모델의 응답이 정해진 시험 조건과 일치할 때만 격리된 가상 서버에서 실행합니다. 직접 승인하며 시험하려면 [가상 장비 실행 순서](status_hub/PROTOCOL.md)를 따라 서버와 클라이언트를 먼저 띄운 뒤 `python agent.py --simulate`를 실행합니다.
+
+## 장비 간 통신
+
+장비는 TCP 연결을 유지하면서 상태를 보고합니다. 서버는 작업 ID와 단계 ID를 대조한 후 다음 동작을 배정합니다.
+
+| 장비 | 역할 |
+| --- | --- |
+| Dobot | 컨베이어에 물체 투입 |
+| 컨베이어 | 촬영 위치 정지, 분류 후 인계 |
+| Jetson | 색상 판별, 집기 전 대상 재검출 |
+| SO-101 | 집기, 운반 중 파지 유지, 내려놓기 |
+| TurtleBot3 | 인계 위치 정차, 배송, 복귀 |
+
+배송 중 SO-101의 파지 보고가 끊기거나 장비 연결이 만료되면 서버는 후속 동작을 차단합니다. 물리적인 정지와 파지 유지는 각 장비 제어기가 담당합니다.
+
+## 디지털 트윈
+
+2 m × 2 m 가상 작업장에서 A·B 배송과 장애물 우회를 시험합니다. [조립 STEP](digital_twin/Mobile/Waffle_SO101.step)과 [RoboDK 스테이션](digital_twin/Mobile/Delivery.rdk)을 각각 열 수 있습니다. RoboDK가 설치된 Windows PC에서는 저장소 루트에서 다음 명령으로 왕복 경로를 재생합니다.
+
+```sh
+python digital_twin/replay.py --show
+```
+
+현재 검증 범위는 PC의 가상 장비 통신, 합성 영상 분류, 작업 계획 생성과 차체 경로 재생입니다. RoboDK 재생은 TCP 모의 공정과 별도로 실행됩니다. 지도 좌표와 장착판 치수는 실측 전 가정값입니다.
+
+## 문서
+
+- [서버 실행 및 상태 조회](status_hub/README.md)
+- [장비별 통신 규약과 JSON 예제](status_hub/PROTOCOL.md)
+- [모의 시험 절차와 주행 경로](SIMULATION.md)
+- [CAD 부품 구성과 관절 기준축](digital_twin/README.md)

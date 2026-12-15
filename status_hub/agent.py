@@ -1,4 +1,3 @@
-"""Local Ollama planner for the isolated PC simulator."""
 import argparse
 import json
 import time
@@ -60,8 +59,6 @@ class Conversation:
             content=json.load(response)["message"]["content"]
         plan=json.loads(content)
         steps=validate(plan)
-        # Deterministic guard against invented actions and missing destinations.
-        # The language model still chooses the skills and their order.
         def mentions(words):
             return any(w in text for w in words)
         delivery = self.pending or mentions(("옮","배송","가져","배달","운반","보내","이동","놔","놓아"))
