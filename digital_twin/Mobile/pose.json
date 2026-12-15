@@ -1,0 +1,19 @@
+{
+  "angles_deg": [
+    0,
+    -60,
+    20,
+    -50,
+    0,
+    0
+  ],
+  "base_translation_mm": [
+    -18.8353,
+    -82,
+    88
+  ],
+  "envelope_radius_upper_bound_mm": 242.861,
+  "solids": 34,
+  "intersections": [],
+  "simulation_only": true
+}

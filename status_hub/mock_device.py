@@ -3,7 +3,7 @@ import argparse
 import time
 
 from client import Client
-from fsm import LAYOUT
+from cell import DeviceTwin, BLOCK
 
 DEVICES = ("so101", "dobot", "turtlebot3", "conveyor", "jetson")
 
@@ -23,28 +23,8 @@ def camera_result(step, label, fixed=None, top=None):
     return result
 
 
-def action(step, label, fixed, top):
-    phase = step["phase"]
-    if phase in ("CLASSIFY", "REDETECT"):
-        return camera_result(step, label, fixed, top)
-    if phase in ("TO_CAMERA", "SORT"):
-        return dict(arrived=True)
-    if phase in ("DOCK", "DELIVER", "RETURN"):
-        if phase == "DELIVER":
-            station = LAYOUT["stations"][step["context"]["destination"]]
-        else:
-            station = LAYOUT["home" if phase == "RETURN" else "handoff"]
-        return dict(arrived=True, stationary=True, station=station)
-    if phase == "PICK":
-        return dict(holding=True)
-    if phase == "PLACE":
-        return dict(released=True)
-    if phase == "FEED":
-        return {}
-    raise ValueError("unknown_phase")
-
-
-def run_device(device, port, label="red", stop=None, fixed=None, top=None, delay=0.25):
+def run_device(device, port, label="red", stop=None, fixed=None, top=None, delay=0.25, obstacles=()):
+    twin = DeviceTwin(obstacles)
     if device == "jetson":
         import vision  # load before advertising readiness
     with Client("127.0.0.1", port) as hub:
@@ -61,7 +41,7 @@ def run_device(device, port, label="red", stop=None, fixed=None, top=None, delay
             elif step["device"] == device and step["step_id"] != last:
                 job, last = step["job_id"], step["step_id"]
                 hub.report(device, "busy", job)
-                result = action(step, label, fixed, top)
+                result = camera_result(step, label, fixed, top) if device == "jetson" else twin.act(step)
                 time.sleep(delay)
                 if hub.request(op="status")["fsm"]["step_id"] != last:
                     continue
@@ -83,6 +63,7 @@ if __name__ == "__main__":
     parser.add_argument("--sample", choices=["red", "blue", "mixed", "empty"], default="red")
     parser.add_argument("--fixed", help="Fixed camera still image")
     parser.add_argument("--top", help="Top camera still image")
+    parser.add_argument("--detour", action="store_true")
     args = parser.parse_args()
     if args.fixed or args.top:
         from vision import frames
@@ -90,4 +71,4 @@ if __name__ == "__main__":
             parser.error("Jetson requires both --fixed and --top for paired images")
         run_device(args.device, args.port, fixed=next(frames(args.fixed)), top=next(frames(args.top)))
     else:
-        run_device(args.device, args.port, args.sample)
+        run_device(args.device, args.port, args.sample, obstacles=(BLOCK,) if args.detour else ())
