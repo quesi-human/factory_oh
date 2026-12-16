@@ -17,31 +17,39 @@ def sample(label):
     return image
 
 
-def candidates(image, roi=None):
+def candidates(image, roi=None, profile=None, min_area=.01):
     h, w = image.shape[:2]
     x, y, width, height = roi if roi is not None else (0, 0, w, h)
     if min(x, y) < 0 or min(width, height) < 1 or x+width > w or y+height > h:
         raise ValueError("invalid_roi")
     hsv = cv2.cvtColor(image[y:y+height, x:x+width], cv2.COLOR_BGR2HSV)
-    masks = {
-        "green": cv2.inRange(hsv, (38,90,60), (85,255,255)),
-        "yellow": cv2.inRange(hsv, (20,90,60), (35,255,255)),
-        "red": cv2.inRange(hsv, (0, 90, 60), (10, 255, 255)) |
-               cv2.inRange(hsv, (170, 90, 60), (179, 255, 255)),
-        "blue": cv2.inRange(hsv, (95, 90, 60), (135, 255, 255)),
+    bands = profile or {
+        "green": [38,85,90,60], "yellow": [20,35,90,60],
+        "red": [170,10,90,60], "blue": [95,135,90,60],
     }
+    masks = {}
+    for name,(lo,hi,s,v) in bands.items():
+        if lo<=hi:
+            masks[name] = cv2.inRange(hsv,(lo,s,v),(hi,255,255))
+        else:
+            masks[name] = (cv2.inRange(hsv,(lo,s,v),(179,255,255)) |
+                           cv2.inRange(hsv,(0,s,v),(hi,255,255)))
     found = []
     for color, mask in masks.items():
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         for contour in contours:
             area = cv2.contourArea(contour)
-            if area < max(25, width * height * 0.01):
+            if area < max(25, width * height * min_area):
                 continue
             moments = cv2.moments(contour)
             center = [x + round(moments["m10"]/area), y + round(moments["m01"]/area)]
             perimeter = cv2.arcLength(contour, True)
             shape = "circle" if 4*np.pi*area/perimeter**2 > 0.83 else "block"
+            if profile is not None:
+                left,top,bw,bh = cv2.boundingRect(contour)
+                if left==0 or top==0 or left+bw==width or top+bh==height:
+                    return []
             found.append(dict(color=color, center_px=center, shape=shape,
                               coverage=round(area/(width*height), 4)))
     return found
