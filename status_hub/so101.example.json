@@ -1,0 +1,17 @@
+{
+  "id": null,
+  "port": null,
+  "front": null,
+  "wrist": null,
+  "use_degrees": null,
+  "low": null,
+  "high": null,
+  "delta": null,
+  "home": null,
+  "hold": null,
+  "drop": null,
+  "tolerance": null,
+  "grip": null,
+  "alpha": 0.5,
+  "confirm": 4
+}
