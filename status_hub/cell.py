@@ -1,4 +1,5 @@
 import heapq
+from arm_buffer import ArmBuffer
 import json
 from pathlib import Path
 
@@ -69,7 +70,8 @@ def replan(path, index, observed):
 class DeviceTwin:
     def __init__(self, obstacles=()):
         self.position = HOME
-        self.grip = self.belt = None
+        self.belt = None
+        self.arm = ArmBuffer()
         self.obstacles = obstacles
         self.seen = set()
 
@@ -81,6 +83,16 @@ class DeviceTwin:
         self.seen.add(step["step_id"])
         if phase == "FEED":
             return {"fed": True}
+        if phase == "TO_END":
+            self.belt=job
+            return dict(arrived=True,belt_stopped=True)
+        if phase in ("EJECT","KEEP"):
+            if self.belt!=job:
+                return {}
+            self.belt=None
+            if phase=="EJECT":
+                return dict(cleared=True,motor_home=True)
+            return dict(retained=True,belt_stopped=True)
         if phase == "TO_CAMERA":
             self.belt = job
             return {"arrived": True}
@@ -89,14 +101,17 @@ class DeviceTwin:
             self.belt = None
             return {"arrived": arrived, "branch": dest}
         if phase == "PICK":
-            if self.grip is not None:
+            if self.arm.phase!="IDLE":
                 return {"holding": False}
-            self.grip = job
-            return {"holding": True}
+            token=self.arm.start(job)
+            self.arm.enqueue(token,[[i]*6 for i in range(8)])
+            measured=self.arm.tick()
+            return {"holding": self.arm.hold(job,measured,True,True)}
         if phase == "PLACE":
-            if self.grip != job:
+            if self.arm.job != job or self.arm.phase!="HOLD":
                 return {"released": False}
-            self.grip = None
+            self.arm.place(job,True)
+            self.arm.released()
             return {"released": True}
         if phase not in ("DOCK","DELIVER","RETURN"):
             raise ValueError("unknown_step")

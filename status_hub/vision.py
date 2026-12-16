@@ -8,6 +8,8 @@ import numpy as np
 
 def sample(label):
     image = np.zeros((240, 320, 3), np.uint8)
+    if label in ("yellow","green"):
+        cv2.rectangle(image,(70,70),(160,160),(0,220,220) if label=="yellow" else (0,220,0),-1)
     if label in ("red", "mixed"):
         cv2.rectangle(image, (45, 75), (130, 165), (0, 0, 220), -1)
     if label in ("blue", "mixed"):
@@ -22,6 +24,8 @@ def candidates(image, roi=None):
         raise ValueError("invalid_roi")
     hsv = cv2.cvtColor(image[y:y+height, x:x+width], cv2.COLOR_BGR2HSV)
     masks = {
+        "green": cv2.inRange(hsv, (38,90,60), (85,255,255)),
+        "yellow": cv2.inRange(hsv, (20,90,60), (35,255,255)),
         "red": cv2.inRange(hsv, (0, 90, 60), (10, 255, 255)) |
                cv2.inRange(hsv, (170, 90, 60), (179, 255, 255)),
         "blue": cv2.inRange(hsv, (95, 90, 60), (135, 255, 255)),

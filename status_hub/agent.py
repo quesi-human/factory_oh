@@ -1,19 +1,24 @@
 import argparse
+from copy import deepcopy
 import json
 import time
 import urllib.request
 from client import Client
-from fsm import ADVANCED, BASIC
+from fsm import ADVANCED, BASIC, COLORS
 
 TARGETS = ["red-block", "red-circle", "blue-block", "blue-circle"]
 SKILLS = {"status": [], "sort": [s for s,_ in BASIC], "deliver": [s for s,_ in ADVANCED]}
+SKILLS["select"]=["FEED","TO_END","CLASSIFY","EJECT ↺ / KEEP"]
 SCHEMA = {"type":"object","required":["reply","steps"],"properties":{
     "reply":{"type":"string"},
     "steps":{"type":"array","maxItems":4,"items":{"type":"object",
         "required":["skill","target","destination"],"additionalProperties":False,
-        "properties":{"skill":{"enum":list(SKILLS)},"target":{"enum":[""]+TARGETS},
+        "properties":{"skill":{"enum":list(SKILLS)},"target":{"enum":[""]+TARGETS+list(COLORS)},
                       "destination":{"enum":["","A","B"]}}}}},"additionalProperties":False}
 SYSTEM = """한국어 물류 모의실험 계획자. 실행했다고 말하지 말고 계획 또는 질문만 한국어로 답한다.
+컨베이어에서 한 색만 남기거나 선별할 때는 select 하나만 쓴다. target은 red, blue, green, yellow 중 하나다.
+목적지를 말하지 않으면 끝단 보관이므로 destination은 빈 문자열이다. 배송도 요청하면 목적지를 지정한다.
+예시 '파란 블록만 남겨 줘' → {"reply":"선별","steps":[{"skill":"select","target":"blue","destination":""}]}
 등록 기능 status는 상태 조회, sort는 기본 자동 색상 분류, deliver는 물체 한 개 배송이다.
 status와 sort의 target과 destination은 빈 문자열이다. deliver는 두 값이 모두 필수다.
 빨강 red, 파랑 blue, 블록 block, 공 circle. 1번/왼쪽 A, 2번/오른쪽 B.
@@ -35,7 +40,10 @@ def validate(plan):
     for s in steps:
         if not isinstance(s,dict) or set(s)!={"skill","target","destination"}:
             raise ValueError("invalid_step")
-        if s["skill"] == "deliver":
+        if s["skill"] == "select":
+            if s["target"] not in COLORS or s["destination"] not in ("","A","B") or len(steps)!=1:
+                raise ValueError("invalid_selection")
+        elif s["skill"] == "deliver":
             if s["target"] not in TARGETS or s["destination"] not in ("A","B"):
                 raise ValueError("unknown_goal")
         elif s["skill"] not in ("status","sort") or s["target"]!="" or s["destination"]!="":
@@ -50,8 +58,16 @@ class Conversation:
 
     def propose(self,text):
         turn = {"role":"user","content":text}
+        schema=deepcopy(SCHEMA)
+        if any(w in text for w in ("남겨","남기","골라","치워","선별","만 두")):
+            spec=schema["properties"]["steps"]
+            spec["maxItems"]=1
+            spec["items"]["properties"]["skill"]={"enum":["select"]}
+            spec["items"]["properties"]["target"]={"enum":list(COLORS)}
+            if not any(w in text for w in ("배송","옮겨","배달","보내","작업대","1번","2번")):
+                spec["items"]["properties"]["destination"]={"enum":[""]}
         body = {"model":self.model, "messages":[{"role":"system","content":SYSTEM}]+self.history[-8:]+[turn],
-                "format":SCHEMA,"think":False,"stream":False,
+                "format":schema,"think":False,"stream":False,
                 "options":{"temperature":0,"num_ctx":4096,"num_predict":500}}
         req=urllib.request.Request("http://127.0.0.1:11434/api/chat",json.dumps(body).encode(),
                                    {"Content-Type":"application/json"})
@@ -66,7 +82,19 @@ class Conversation:
                                          ("B",("오른쪽","오른편","2번","작업대 2","작업대2","B")))
                         if mentions(words)}
         moves=[s for s in steps if s["skill"]=="deliver"]
-        if delivery and not destinations:
+        if any(s["skill"]=="select" for s in steps) or mentions(("남겨","남기","골라","치워","선별","만 두")):
+            colors={"red":("빨","붉","적색","red"),"blue":("파란","파랑","청색","파랗","blue"),
+                    "green":("초록","녹색","green"),"yellow":("노랑","노란","황색","yellow")}
+            specified=[c for c,words in colors.items() if mentions(words)]
+            s=steps[0] if steps else {}
+            if (s.get("skill")!="select" or specified!=[s["target"]] or
+                    destinations!=({s["destination"]} if s["destination"] else set()) or
+                    (mentions(("배송","옮겨","배달","보내")) and not destinations)):
+                plan={"reply":"남길 색상 하나와 배송 여부를 다시 알려주세요.","steps":[]}
+            else:
+                end=s["destination"]+" 배송" if s["destination"] else "끝단 보관"
+                plan["reply"]=s["target"]+" 한 개 선별 → "+end
+        elif delivery and not destinations:
             plan={"reply":"어느 작업대로 옮길까요? 왼쪽은 1번, 오른쪽은 2번입니다.","steps":[]}
         elif (delivery and not moves or any(s["destination"] not in destinations for s in moves)
               or any(s["skill"]=="sort" for s in steps) and not mentions(("분류","선별","정렬"))
@@ -105,6 +133,8 @@ def execute(plan,hub,ask=input):
             time.sleep(.1)
         args={"mode":"basic"} if s["skill"]=="sort" else dict(mode="advanced",
             approved=True,target=s["target"],destination=s["destination"])
+        if s["skill"]=="select":
+            args=dict(mode="select",approved=True,color=s["target"],destination=s["destination"] or None)
         current=hub.request(op="start",**args)["fsm"]
         job=current["job_id"]
         limit=time.monotonic()+310

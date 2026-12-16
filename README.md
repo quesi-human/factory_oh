@@ -1,6 +1,6 @@
 # Factory OH
 
-컨베이어에 투입한 물체를 색상별로 분류하고, SO-101을 장착한 TurtleBot3 Waffle Pi가 작업대까지 배송하는 프로젝트입니다. 기본 공정에서는 빨간 물체를 왼쪽 작업대 A로, 파란 물체를 오른쪽 작업대 B로 보냅니다. 대화 모드에서는 작업자가 물체와 목적지를 지정할 수 있습니다.
+무작위 색상의 블록을 컨베이어로 한 개씩 보냅니다. 끝단에서 요청한 색상만 남기고 나머지는 모터로 치웁니다. 배송을 요청하면 SO-101을 장착한 TurtleBot3 Waffle Pi가 지정 작업대까지 운반합니다.
 
 <img src="digital_twin/Mobile/Preview.png" width="460" alt="SO-101과 TurtleBot3 Waffle Pi 조립 모델">
 
@@ -16,6 +16,16 @@ python demo_fsm.py
 임시 TCP 서버와 가상 장비 5대가 실행됩니다. 기본 공정과 작업자 승인 과정을 모사한 배송 공정이 각각 `COMPLETE`로 끝나면 정상입니다.
 
 ### 색상 분류와 배송
+
+아래 모의 시험에서는 파란 블록만 남기거나 초록 블록을 B로 배송합니다. 순서를 생략하면 색상이 무작위로 생성됩니다.
+
+```sh
+python -m pip install -r requirements-vision.txt
+python sort_trial.py blue --sequence red,yellow,green,blue
+python sort_trial.py green --sequence blue,green --destination B
+```
+
+대화 모드에서 “파란 블록만 남겨 줘”처럼 요청합니다. 가상 Jetson은 `python mock_device.py jetson --sample random`으로 실행합니다. 다음은 기존 색상별 배송 시험입니다.
 
 ```sh
 python -m pip install -r requirements-vision.txt

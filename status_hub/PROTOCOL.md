@@ -1,4 +1,30 @@
-# 장비 통신 규약 v1.1 · 2026-12-14
+# 장비 통신 규약 v1.2 · 2026-12-16
+
+## 끝단 색상 선별
+
+한 번에 블록 한 개를 저속으로 보낸다. 끝단 도착과 벨트 정지가 확인된 뒤 판정한다. 선별 기준은 요청 색상이며 목적지와 독립적이다. 기존 basic은 이전 시연과의 호환용이다.
+
+```json
+{"op":"start","request_id":"s1","mode":"select","color":"blue","approved":true,"max_blocks":10}
+```
+
+| 단계 | 담당 | success=true와 함께 필요한 result |
+|---|---|---|
+| FEED | dobot | fed=true |
+| TO_END | conveyor | arrived=true, belt_stopped=true |
+| CLASSIFY | jetson | confirmed=true, color는 red, blue, green, yellow 중 하나 |
+| EJECT | conveyor | cleared=true, motor_home=true |
+| KEEP | conveyor | retained=true, belt_stopped=true |
+
+다른 색은 EJECT에서 밀어낸 후 끝단이 비고 모터가 원위치에 돌아왔을 때만 다시 FEED로 간다. 미확정 색상은 배출하지 않고 FAULT 처리한다. 최대 검사 개수는 기본 10개, 설정 범위 1~50개다. 마지막 블록까지 불일치하면 target_not_found로 중단한다.
+
+일치하면 모터를 작동하지 않는다. destination을 생략하면 KEEP 후 한 개를 남기고 완료한다. 다음 투입 전 컨베이어 연결에서 실제 빈 상태 확인 후 아래와 같이 보고한다. J는 해당 작업 ID로 대체한다. 모의 단독 시험은 매번 독립 서버에서 실행한다.
+
+```json
+{"op":"clear_end","request_id":"s2","job_id":"J","empty":true}
+```
+
+destination에 A 또는 B가 있으면 KEEP 후 DOCK부터 배송을 계속한다. 실측 전 모터 구동 시간과 벨트 속도 수치는 지정하지 않는다. 색상 범위와 정지·원점 신호는 모의 시험값이다.
 
 서버는 장비의 최근 상태와 한 번에 한 작업의 진행 단계를 관리한다. 장비가 서버를 조회하고 자기 단계만 실행한다. v1.1에서는 기존 PICK·PLACE 클라이언트도 holding·released를 추가해야 한다. 기존 조회 형식은 유지한다.
 

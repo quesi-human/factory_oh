@@ -15,6 +15,8 @@ BASIC = (
     ("RETURN", "turtlebot3"),
 )
 ADVANCED = (("DOCK", "turtlebot3"), ("REDETECT", "jetson")) + BASIC[5:]
+COLORS = ("red","blue","green","yellow")
+SELECT = (("FEED","dobot"),("TO_END","conveyor"),("CLASSIFY","jetson"))
 LAYOUT = json.loads(Path(__file__).with_name("layout.json").read_text(encoding="utf-8"))
 ROUTES = LAYOUT["routes"]
 if set(ROUTES) != {"red", "blue"} or set(ROUTES.values()) != {"A", "B"}:
@@ -32,6 +34,7 @@ class Process:
         self.job_id = self.step_id = self.device = self.reason = None
         self.context = {}
         self.basic_passed = False
+        self.retained = False
 
     @property
     def active(self):
@@ -42,13 +45,25 @@ class Process:
                     device=self.device, reason=self.reason, context=self.context.copy())
 
     def begin(self, request, rows, now):
+        if self.retained:
+            raise ValueError("remove_retained_block_first")
         if self.phase not in ("IDLE", "COMPLETE"):
             raise ValueError("reset_or_finish_first")
         if any(r["connection"] != "online" or r["state"] not in ("idle", "ready") for r in rows):
             raise ValueError("devices_not_ready")
         mode = request.get("mode", "basic")
         context = {"mode": mode}
-        if mode == "advanced":
+        if mode == "select":
+            color=request.get("color")
+            limit=request.get("max_blocks",10)
+            destination=request.get("destination")
+            if color not in COLORS or type(limit) is not int or not 1 <= limit <= 50:
+                raise ValueError("invalid_selection")
+            if destination not in (None,"A","B") or request.get("approved") is not True:
+                raise ValueError("invalid_destination_or_approval")
+            context.update(requested_color=color, rejected=0, max_blocks=limit,
+                           destination=destination, belt_speed="slow")
+        elif mode == "advanced":
             if not self.basic_passed or request.get("approved") is not True:
                 raise ValueError("basic_pass_and_approval_required")
             target, destination = request.get("target"), request.get("destination")
@@ -57,7 +72,7 @@ class Process:
             context.update(target=target, destination=destination)
         elif mode != "basic":
             raise ValueError("invalid_mode")
-        self.steps = BASIC if mode == "basic" else ADVANCED
+        self.steps = {"basic":BASIC,"advanced":ADVANCED,"select":SELECT}[mode]
         self.job_id = uuid.uuid4().hex
         self.context = context
         self.index = -1
@@ -109,6 +124,35 @@ class Process:
         if result.get("success") is not True:
             self.fault("action_failed")
             return
+        if self.context["mode"]=="select":
+            if self.phase=="FEED" and result.get("fed") is not True:
+                return self.fault("feed_unconfirmed")
+            if self.phase=="TO_END" and (result.get("arrived") is not True or result.get("belt_stopped") is not True):
+                return self.fault("end_unconfirmed")
+            if self.phase=="CLASSIFY":
+                color=result.get("color")
+                if result.get("confirmed") is not True or color not in COLORS:
+                    return self.fault("unknown_color")
+                self.context["color"]=color
+                task="KEEP" if color==self.context["requested_color"] else "EJECT"
+                self.steps=SELECT+((task,"conveyor"),)
+                return self.advance(now)
+            if self.phase=="EJECT":
+                if result.get("cleared") is not True or result.get("motor_home") is not True:
+                    return self.fault("eject_unconfirmed")
+                self.context["rejected"]+=1
+                if self.context["rejected"]>=self.context["max_blocks"]:
+                    return self.fault("target_not_found")
+                self.context.pop("color")
+                self.steps,self.index=SELECT,-1
+            if self.phase=="KEEP":
+                if result.get("retained") is not True or result.get("belt_stopped") is not True:
+                    return self.fault("keep_unconfirmed")
+                if self.context["destination"]:
+                    self.steps+=BASIC[4:]
+                else:
+                    self.retained=True
+                    self.context["retained"]=True
         if self.phase == "PICK" and result.get("holding") is not True:
             self.fault("grip_unconfirmed")
             return

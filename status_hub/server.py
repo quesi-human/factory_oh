@@ -60,11 +60,17 @@ class Registry:
         elif op in ("get", "report"):
             reply = {"devices": self.handle(session, msg)}
             self.tick()
-        elif self.process and op in ("start", "finish", "abort", "reset", "status"):
+        elif self.process and op in ("start", "finish", "abort", "reset", "status","clear_end"):
             reply = {}
             p = self.process
             if op == "start":
                 p.begin(msg, self.table([]), time.monotonic())
+            elif op == "clear_end":
+                if (not p.retained or self.records.get("conveyor",(None,))[0] is not session
+                        or msg.get("job_id")!=p.job_id or msg.get("empty") is not True):
+                    raise ValueError("empty_end_unconfirmed")
+                p.retained=False
+                p.context["retained"]=False
             elif op == "finish":
                 device = msg.get("device")
                 if device not in self.devices or self.records.get(device, (None,))[0] is not session:

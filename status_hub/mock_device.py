@@ -9,6 +9,12 @@ DEVICES = ("so101", "dobot", "turtlebot3", "conveyor", "jetson")
 
 def camera_result(step, label, fixed=None, top=None):
     import vision
+    if step["context"]["mode"]=="select" and fixed is None:
+        import random
+        from fsm import COLORS
+        sequence=label.split(",")
+        index=step["context"]["rejected"]
+        label=random.choice(COLORS) if label=="random" else sequence[index%len(sequence)]
     if fixed is None:
         fixed = vision.sample(label)
     if step["phase"] == "CLASSIFY":
@@ -49,6 +55,8 @@ def run_device(device, port, label="red", stop=None, fixed=None, top=None, delay
                     state = "stopped"
                 heartbeat = time.monotonic()
             if time.monotonic() - heartbeat >= 0.5:
+                if state=="holding" and twin.arm.tick() is None:
+                    state="error"
                 hub.report(device, state, job)
                 heartbeat = time.monotonic()
             time.sleep(0.03)
@@ -58,7 +66,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("device", choices=DEVICES)
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--sample", choices=["red", "blue", "mixed", "empty"], default="red")
+    parser.add_argument("--sample", default="red")
     parser.add_argument("--fixed", help="Fixed camera still image")
     parser.add_argument("--top", help="Top camera still image")
     parser.add_argument("--detour", action="store_true")
