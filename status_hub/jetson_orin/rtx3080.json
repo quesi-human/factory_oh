@@ -1,0 +1,355 @@
+{
+  "bench10": {
+    "steps": 10,
+    "stages": {
+      "PICK": {
+        "chunks": 30,
+        "median_ms": 95.59,
+        "p95_ms": 101.58,
+        "max_ms": 117.8,
+        "over_200ms": 0,
+        "over_chunk": 0,
+        "over_500ms": 0
+      },
+      "PLACE": {
+        "chunks": 30,
+        "median_ms": 97.35,
+        "p95_ms": 99.33,
+        "max_ms": 100.18,
+        "over_200ms": 0,
+        "over_chunk": 0,
+        "over_500ms": 0
+      }
+    },
+    "peak_allocated_mib": 1119.2,
+    "board": "desktop",
+    "device": "NVIDIA GeForce RTX 3080",
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6",
+    "free_mib": 9097,
+    "input": "synthetic RGB and zero joint state"
+  },
+  "bench5": {
+    "steps": 5,
+    "stages": {
+      "PICK": {
+        "chunks": 30,
+        "median_ms": 55.33,
+        "p95_ms": 62.43,
+        "max_ms": 65.12,
+        "over_200ms": 0,
+        "over_chunk": 0,
+        "over_500ms": 0
+      },
+      "PLACE": {
+        "chunks": 30,
+        "median_ms": 53.67,
+        "p95_ms": 56.92,
+        "max_ms": 67.59,
+        "over_200ms": 0,
+        "over_chunk": 0,
+        "over_500ms": 0
+      }
+    },
+    "peak_allocated_mib": 1119.2,
+    "board": "desktop",
+    "device": "NVIDIA GeForce RTX 3080",
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6",
+    "free_mib": 9097,
+    "input": "synthetic RGB and zero joint state"
+  },
+  "compare": {
+    "device": "NVIDIA GeForce RTX 3080",
+    "results": [
+      {
+        "steps": 10,
+        "episode": 162,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.008322391659021378,
+        "maximum": 0.03912353515625
+      },
+      {
+        "steps": 10,
+        "episode": 162,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.006130204846461614,
+        "maximum": 0.02899169921875
+      },
+      {
+        "steps": 10,
+        "episode": 162,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.007740100224812825,
+        "maximum": 0.02970123291015625
+      },
+      {
+        "steps": 10,
+        "episode": 163,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.007123035689194997,
+        "maximum": 0.032344818115234375
+      },
+      {
+        "steps": 10,
+        "episode": 163,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.0072217533985773725,
+        "maximum": 0.045131683349609375
+      },
+      {
+        "steps": 10,
+        "episode": 163,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.00819797751804193,
+        "maximum": 0.0393218994140625
+      },
+      {
+        "steps": 10,
+        "episode": 164,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.006214165439208348,
+        "maximum": 0.02557373046875
+      },
+      {
+        "steps": 10,
+        "episode": 164,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.005103892336289088,
+        "maximum": 0.02405548095703125
+      },
+      {
+        "steps": 10,
+        "episode": 164,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.008393275241057077,
+        "maximum": 0.042858123779296875
+      },
+      {
+        "steps": 10,
+        "episode": 165,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.006367164625165363,
+        "maximum": 0.020359039306640625
+      },
+      {
+        "steps": 10,
+        "episode": 165,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.005821018169323604,
+        "maximum": 0.03731536865234375
+      },
+      {
+        "steps": 10,
+        "episode": 165,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.007211197167634964,
+        "maximum": 0.03943634033203125
+      },
+      {
+        "steps": 10,
+        "episode": 166,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.0061285967628161115,
+        "maximum": 0.02814483642578125
+      },
+      {
+        "steps": 10,
+        "episode": 166,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.004913993179798126,
+        "maximum": 0.02648162841796875
+      },
+      {
+        "steps": 10,
+        "episode": 166,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.008404135704040527,
+        "maximum": 0.0403900146484375
+      },
+      {
+        "steps": 10,
+        "episode": 167,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.006447570398449898,
+        "maximum": 0.0304107666015625
+      },
+      {
+        "steps": 10,
+        "episode": 167,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.006586842238903046,
+        "maximum": 0.02618408203125
+      },
+      {
+        "steps": 10,
+        "episode": 167,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.007638916373252869,
+        "maximum": 0.050464630126953125
+      },
+      {
+        "steps": 5,
+        "episode": 162,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.007928085823853811,
+        "maximum": 0.0343475341796875
+      },
+      {
+        "steps": 5,
+        "episode": 162,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.007092914233605067,
+        "maximum": 0.03741455078125
+      },
+      {
+        "steps": 5,
+        "episode": 162,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.007637133200963338,
+        "maximum": 0.0384674072265625
+      },
+      {
+        "steps": 5,
+        "episode": 163,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.0070624202489852905,
+        "maximum": 0.035968780517578125
+      },
+      {
+        "steps": 5,
+        "episode": 163,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.0070986474553744,
+        "maximum": 0.04254913330078125
+      },
+      {
+        "steps": 5,
+        "episode": 163,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.007645551115274429,
+        "maximum": 0.0447540283203125
+      },
+      {
+        "steps": 5,
+        "episode": 164,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.006970195720593135,
+        "maximum": 0.0432891845703125
+      },
+      {
+        "steps": 5,
+        "episode": 164,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.005563221871852875,
+        "maximum": 0.0211029052734375
+      },
+      {
+        "steps": 5,
+        "episode": 164,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.007564614216486613,
+        "maximum": 0.03862762451171875
+      },
+      {
+        "steps": 5,
+        "episode": 165,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.007460948079824448,
+        "maximum": 0.02886962890625
+      },
+      {
+        "steps": 5,
+        "episode": 165,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.005018208175897598,
+        "maximum": 0.023654937744140625
+      },
+      {
+        "steps": 5,
+        "episode": 165,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.0070761193831761675,
+        "maximum": 0.031642913818359375
+      },
+      {
+        "steps": 5,
+        "episode": 166,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.006328704456488292,
+        "maximum": 0.0289154052734375
+      },
+      {
+        "steps": 5,
+        "episode": 166,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.005734235048294067,
+        "maximum": 0.02446746826171875
+      },
+      {
+        "steps": 5,
+        "episode": 166,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.00813270608584086,
+        "maximum": 0.0307769775390625
+      },
+      {
+        "steps": 5,
+        "episode": 167,
+        "phase": "lift",
+        "frames": 16,
+        "mae": 0.007645574708779653,
+        "maximum": 0.0263214111328125
+      },
+      {
+        "steps": 5,
+        "episode": 167,
+        "phase": "carry",
+        "frames": 16,
+        "mae": 0.005529927710692088,
+        "maximum": 0.03179931640625
+      },
+      {
+        "steps": 5,
+        "episode": 167,
+        "phase": "release",
+        "frames": 16,
+        "mae": 0.008260048925876617,
+        "maximum": 0.04586029052734375
+      }
+    ]
+  }
+}
