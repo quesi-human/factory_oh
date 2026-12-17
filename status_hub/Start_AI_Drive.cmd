@@ -12,7 +12,11 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-"%runtime%" -B live_drive.py
+if /i "%~1"=="team" (
+    "%runtime%" -B team_drive.py
+) else (
+    "%runtime%" -B live_drive.py
+)
 if errorlevel 1 pause
 popd
 endlocal

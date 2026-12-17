@@ -1,0 +1,26 @@
+{
+  "status": "ready",
+  "intent": "deliver",
+  "requires_approval": true,
+  "steps": [
+    {
+      "tool": "pick_object",
+      "arguments": {
+        "color": "red"
+      },
+      "step": 1
+    },
+    {
+      "tool": "navigate",
+      "arguments": {
+        "destination": "A"
+      },
+      "step": 2
+    },
+    {
+      "tool": "place_object",
+      "arguments": {},
+      "step": 3
+    }
+  ]
+}
