@@ -1,0 +1,951 @@
+{
+  "device": "NVIDIA GeForce RTX 3080",
+  "torch": "2.7.1+cu126",
+  "cuda": "12.6",
+  "seeds": [
+    17,
+    41
+  ],
+  "results": [
+    {
+      "mode": "fp32_10",
+      "chunks": 640,
+      "frames": 5050,
+      "peak_mib": 2219.02880859375,
+      "median_ms": 141.35935000012978,
+      "p95_ms": 148.70202999991307,
+      "max_ms": 154.24739999980375,
+      "over_200ms": 0,
+      "arm_mae": 3.5621619539210703,
+      "grip_mae": 3.6862499284832784,
+      "second_diff": 1.2046296670693295,
+      "release_lags": [
+        -5,
+        16,
+        -14,
+        6,
+        8,
+        -11,
+        -12,
+        8,
+        5,
+        6,
+        8,
+        8
+      ],
+      "missed": 0,
+      "release_abs_frames": 8.916666666666666,
+      "episodes": [
+        {
+          "episode": 162,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.0023868382961623,
+          "grip_mae": 3.3753200905730147,
+          "second_diff": 1.0732133096928218
+        },
+        {
+          "episode": 162,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.771145067214966,
+          "grip_mae": 5.863521632194519,
+          "second_diff": 1.3929566174018673,
+          "release_lag_frames": -5
+        },
+        {
+          "episode": 163,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 2.481420105578753,
+          "grip_mae": 4.031619670359043,
+          "second_diff": 0.9818240844097335
+        },
+        {
+          "episode": 163,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.2180031015579385,
+          "grip_mae": 5.130894668302985,
+          "second_diff": 1.3665476538918235,
+          "release_lag_frames": 16
+        },
+        {
+          "episode": 164,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.317187682853077,
+          "grip_mae": 3.136396595229132,
+          "second_diff": 1.1318074539578709
+        },
+        {
+          "episode": 164,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.353955626387334,
+          "grip_mae": 5.28413759610543,
+          "second_diff": 1.2697665783998777,
+          "release_lag_frames": -14
+        },
+        {
+          "episode": 165,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.47256713962866,
+          "grip_mae": 3.09118577903168,
+          "second_diff": 1.2917570599054886
+        },
+        {
+          "episode": 165,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 3.5297615563756852,
+          "grip_mae": 5.098509937481478,
+          "second_diff": 1.1308463466868681,
+          "release_lag_frames": 6
+        },
+        {
+          "episode": 166,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.129771920042603,
+          "grip_mae": 3.3214394259740385,
+          "second_diff": 1.1401364909465237
+        },
+        {
+          "episode": 166,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 5.522458626516164,
+          "grip_mae": 5.874233896502604,
+          "second_diff": 1.5840397624646203,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 167,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.1155388560236954,
+          "grip_mae": 2.86336277259421,
+          "second_diff": 1.1601933526211097
+        },
+        {
+          "episode": 167,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.490148047535862,
+          "grip_mae": 3.129197362458931,
+          "second_diff": 1.284504551492679,
+          "release_lag_frames": -11
+        },
+        {
+          "episode": 162,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.4784162022306453,
+          "grip_mae": 3.2399175797539232,
+          "second_diff": 1.1953588019172066
+        },
+        {
+          "episode": 162,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.748034998750686,
+          "grip_mae": 4.535767033934593,
+          "second_diff": 1.3900030864932673,
+          "release_lag_frames": -12
+        },
+        {
+          "episode": 163,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 2.7008254262215043,
+          "grip_mae": 3.3434750985373256,
+          "second_diff": 1.0173291091656766
+        },
+        {
+          "episode": 163,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 3.887449675220162,
+          "grip_mae": 3.8506559112957164,
+          "second_diff": 1.2807459166555695,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 164,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 2.9151798430489095,
+          "grip_mae": 3.207035761585821,
+          "second_diff": 1.0987914715305906
+        },
+        {
+          "episode": 164,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.810815399953871,
+          "grip_mae": 4.088927533662488,
+          "second_diff": 1.3453202995464957,
+          "release_lag_frames": 5
+        },
+        {
+          "episode": 165,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 2.946894899886164,
+          "grip_mae": 3.711985543450601,
+          "second_diff": 1.118120492191638
+        },
+        {
+          "episode": 165,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 3.3385855300092073,
+          "grip_mae": 2.980288738514795,
+          "second_diff": 1.0132588801664464,
+          "release_lag_frames": 6
+        },
+        {
+          "episode": 166,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.3392092616490103,
+          "grip_mae": 3.0198878888106138,
+          "second_diff": 1.260004305081317
+        },
+        {
+          "episode": 166,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 6.128034648833175,
+          "grip_mae": 5.547748129193981,
+          "second_diff": 1.6906936871803413,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 167,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.593590175233236,
+          "grip_mae": 2.120384760291838,
+          "second_diff": 1.345834436572966
+        },
+        {
+          "episode": 167,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.353231508500358,
+          "grip_mae": 4.6165980481478215,
+          "second_diff": 1.2687683737202056,
+          "release_lag_frames": 8
+        }
+      ]
+    },
+    {
+      "mode": "fp16_10",
+      "chunks": 640,
+      "frames": 5050,
+      "peak_mib": 1169.87841796875,
+      "median_ms": 114.25919999965117,
+      "p95_ms": 188.87345499983888,
+      "max_ms": 219.7745000003124,
+      "over_200ms": 23,
+      "arm_mae": 3.561428442477885,
+      "grip_mae": 3.6852729213596374,
+      "second_diff": 1.2039709079747007,
+      "release_lags": [
+        -5,
+        16,
+        -14,
+        6,
+        8,
+        -11,
+        -12,
+        8,
+        5,
+        6,
+        8,
+        8
+      ],
+      "missed": 0,
+      "release_abs_frames": 8.916666666666666,
+      "episodes": [
+        {
+          "episode": 162,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.0009222479510522,
+          "grip_mae": 3.3726270461454986,
+          "second_diff": 1.0741395964039315
+        },
+        {
+          "episode": 162,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.770213258743286,
+          "grip_mae": 5.861618623375892,
+          "second_diff": 1.3897230194836128,
+          "release_lag_frames": -5
+        },
+        {
+          "episode": 163,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 2.482086509105085,
+          "grip_mae": 4.0315172253393605,
+          "second_diff": 0.9807947073605462
+        },
+        {
+          "episode": 163,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.217934249119082,
+          "grip_mae": 5.131624419853758,
+          "second_diff": 1.3637643351699367,
+          "release_lag_frames": 16
+        },
+        {
+          "episode": 164,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.3172198199308838,
+          "grip_mae": 3.135186944156885,
+          "second_diff": 1.1315211883770144
+        },
+        {
+          "episode": 164,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.352779319845404,
+          "grip_mae": 5.281359364430532,
+          "second_diff": 1.267843940789751,
+          "release_lag_frames": -14
+        },
+        {
+          "episode": 165,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.47145911264249,
+          "grip_mae": 3.089912992194985,
+          "second_diff": 1.292899983292919
+        },
+        {
+          "episode": 165,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 3.529840165753524,
+          "grip_mae": 5.096609044213627,
+          "second_diff": 1.1298034959680894,
+          "release_lag_frames": 6
+        },
+        {
+          "episode": 166,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.1290836067759153,
+          "grip_mae": 3.3198571238339993,
+          "second_diff": 1.1396378924905621
+        },
+        {
+          "episode": 166,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 5.520992593852182,
+          "grip_mae": 5.8745132925920185,
+          "second_diff": 1.5817072755199368,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 167,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.113367569688859,
+          "grip_mae": 2.8637287078341997,
+          "second_diff": 1.1604824331940198
+        },
+        {
+          "episode": 167,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.48788107731526,
+          "grip_mae": 3.1306900659447194,
+          "second_diff": 1.2828597001968676,
+          "release_lag_frames": -11
+        },
+        {
+          "episode": 162,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.477972426236208,
+          "grip_mae": 3.23785288910315,
+          "second_diff": 1.1964730694997225
+        },
+        {
+          "episode": 162,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.7459971935749055,
+          "grip_mae": 4.53448399078846,
+          "second_diff": 1.3865432212023232,
+          "release_lag_frames": -12
+        },
+        {
+          "episode": 163,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 2.7006718469001734,
+          "grip_mae": 3.3444879073601967,
+          "second_diff": 1.0169068234892644
+        },
+        {
+          "episode": 163,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 3.886690513456046,
+          "grip_mae": 3.8499501810701036,
+          "second_diff": 1.2782453334692754,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 164,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 2.9151277815138465,
+          "grip_mae": 3.2059128002260193,
+          "second_diff": 1.0990200535397687
+        },
+        {
+          "episode": 164,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.809331098542357,
+          "grip_mae": 4.088728143443875,
+          "second_diff": 1.3417010080900125,
+          "release_lag_frames": 5
+        },
+        {
+          "episode": 165,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 2.944324812466147,
+          "grip_mae": 3.710986064722282,
+          "second_diff": 1.1182026245634435
+        },
+        {
+          "episode": 165,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 3.3389257965696064,
+          "grip_mae": 2.980710976129008,
+          "second_diff": 1.012658769944135,
+          "release_lag_frames": 6
+        },
+        {
+          "episode": 166,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.3394822172925136,
+          "grip_mae": 3.017791420948414,
+          "second_diff": 1.2591877671096856
+        },
+        {
+          "episode": 166,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 6.127917842802902,
+          "grip_mae": 5.545578421031435,
+          "second_diff": 1.690600728180449,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 167,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.5931069678407375,
+          "grip_mae": 2.1192439802717873,
+          "second_diff": 1.3451491496602044
+        },
+        {
+          "episode": 167,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.3525064620066365,
+          "grip_mae": 4.614968987006061,
+          "second_diff": 1.267481700629945,
+          "release_lag_frames": 8
+        }
+      ]
+    },
+    {
+      "mode": "fp16_5",
+      "chunks": 640,
+      "frames": 5050,
+      "peak_mib": 1169.87841796875,
+      "median_ms": 62.6975000004677,
+      "p95_ms": 112.85220000040675,
+      "max_ms": 246.3239999997313,
+      "over_200ms": 1,
+      "arm_mae": 3.848179585212823,
+      "grip_mae": 3.9249524031434495,
+      "second_diff": 1.3965873963067361,
+      "release_lags": [
+        -6,
+        16,
+        -14,
+        6,
+        8,
+        -12,
+        -13,
+        8,
+        5,
+        6,
+        8,
+        7
+      ],
+      "missed": 0,
+      "release_abs_frames": 9.083333333333334,
+      "episodes": [
+        {
+          "episode": 162,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.3402690520589906,
+          "grip_mae": 3.8195913599138813,
+          "second_diff": 1.2269688023080072
+        },
+        {
+          "episode": 162,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.846602524936199,
+          "grip_mae": 6.042008912086486,
+          "second_diff": 1.5673447926839192,
+          "release_lag_frames": -6
+        },
+        {
+          "episode": 163,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 2.6931157280001217,
+          "grip_mae": 4.223212827327614,
+          "second_diff": 1.2510337436322085
+        },
+        {
+          "episode": 163,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.310956513058783,
+          "grip_mae": 4.814005456586827,
+          "second_diff": 1.5316064343307958,
+          "release_lag_frames": 16
+        },
+        {
+          "episode": 164,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.74068752404971,
+          "grip_mae": 3.284107170291177,
+          "second_diff": 1.3399772897417694
+        },
+        {
+          "episode": 164,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.482506230098347,
+          "grip_mae": 5.3945857815391625,
+          "second_diff": 1.4342874705362663,
+          "release_lag_frames": -14
+        },
+        {
+          "episode": 165,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.795625141390947,
+          "grip_mae": 3.3267224589331383,
+          "second_diff": 1.498367087154065
+        },
+        {
+          "episode": 165,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 3.6613748752403743,
+          "grip_mae": 5.182995820634587,
+          "second_diff": 1.2981284466911764,
+          "release_lag_frames": 6
+        },
+        {
+          "episode": 166,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.452181454245981,
+          "grip_mae": 3.5382907572022657,
+          "second_diff": 1.3291940129687845
+        },
+        {
+          "episode": 166,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 5.610635740049183,
+          "grip_mae": 5.544860220514238,
+          "second_diff": 1.6967614965923763,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 167,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 3.3016535760183645,
+          "grip_mae": 3.2913945159355245,
+          "second_diff": 1.349891725133677
+        },
+        {
+          "episode": 167,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.604678927582203,
+          "grip_mae": 3.2288923474883884,
+          "second_diff": 1.4980284089495421,
+          "release_lag_frames": -12
+        },
+        {
+          "episode": 162,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.9380841285761976,
+          "grip_mae": 3.888138636574149,
+          "second_diff": 1.3204572869719362
+        },
+        {
+          "episode": 162,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.775539656484127,
+          "grip_mae": 4.685102493047714,
+          "second_diff": 1.4422799862497222,
+          "release_lag_frames": -13
+        },
+        {
+          "episode": 163,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.1343402127916495,
+          "grip_mae": 3.5374847175267368,
+          "second_diff": 1.3411624331654552
+        },
+        {
+          "episode": 163,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 3.930939844539806,
+          "grip_mae": 3.7936651335834566,
+          "second_diff": 1.3610105138836486,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 164,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.0080048630634946,
+          "grip_mae": 3.4892633818499337,
+          "second_diff": 1.2746397461838388
+        },
+        {
+          "episode": 164,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.926444352671821,
+          "grip_mae": 4.408844415441895,
+          "second_diff": 1.460540645242595,
+          "release_lag_frames": 5
+        },
+        {
+          "episode": 165,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 3.459859437696159,
+          "grip_mae": 3.97197290627844,
+          "second_diff": 1.4036596343476893
+        },
+        {
+          "episode": 165,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 3.5005175936663915,
+          "grip_mae": 3.043033010824475,
+          "second_diff": 1.1988700934017407,
+          "release_lag_frames": 6
+        },
+        {
+          "episode": 166,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 4.049169983652077,
+          "grip_mae": 3.5338575903587697,
+          "second_diff": 1.5096895615540629
+        },
+        {
+          "episode": 166,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 6.273014021751782,
+          "grip_mae": 5.688059489925703,
+          "second_diff": 1.8031300981165999,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 167,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 4.066708683386081,
+          "grip_mae": 2.7631427948931004,
+          "second_diff": 1.5533168808358615
+        },
+        {
+          "episode": 167,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.504892229494996,
+          "grip_mae": 4.492566443276855,
+          "second_diff": 1.3994442787899333,
+          "release_lag_frames": 7
+        }
+      ]
+    },
+    {
+      "mode": "fp16_3",
+      "chunks": 640,
+      "frames": 5050,
+      "peak_mib": 1169.87841796875,
+      "median_ms": 45.7080500000302,
+      "p95_ms": 75.66116499965572,
+      "max_ms": 84.53689999987546,
+      "over_200ms": 0,
+      "arm_mae": 5.09336481446736,
+      "grip_mae": 4.922761077278842,
+      "second_diff": 2.5725046608553845,
+      "release_lags": [
+        -6,
+        16,
+        -15,
+        6,
+        8,
+        -12,
+        -13,
+        8,
+        5,
+        6,
+        8,
+        7
+      ],
+      "missed": 0,
+      "release_abs_frames": 9.166666666666666,
+      "episodes": [
+        {
+          "episode": 162,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 4.84023005584787,
+          "grip_mae": 5.111934079229831,
+          "second_diff": 2.3641295892729177
+        },
+        {
+          "episode": 162,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 5.36570174741745,
+          "grip_mae": 6.865412662625313,
+          "second_diff": 2.661676763519039,
+          "release_lag_frames": -6
+        },
+        {
+          "episode": 163,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 4.017115603361927,
+          "grip_mae": 5.169864379276391,
+          "second_diff": 2.6078856818864438
+        },
+        {
+          "episode": 163,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.871620119218506,
+          "grip_mae": 4.570258358799255,
+          "second_diff": 2.5833364602291224,
+          "release_lag_frames": 16
+        },
+        {
+          "episode": 164,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 5.52086753902527,
+          "grip_mae": 4.590693247419247,
+          "second_diff": 2.519055942943615
+        },
+        {
+          "episode": 164,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.875028589922697,
+          "grip_mae": 5.8784319953398505,
+          "second_diff": 2.4133410995812725,
+          "release_lag_frames": -15
+        },
+        {
+          "episode": 165,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 5.312653743801795,
+          "grip_mae": 4.624402324662792,
+          "second_diff": 2.659683148658882
+        },
+        {
+          "episode": 165,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 4.437884166867061,
+          "grip_mae": 5.720022318754778,
+          "second_diff": 2.569321529164034,
+          "release_lag_frames": 6
+        },
+        {
+          "episode": 166,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 5.292789610935408,
+          "grip_mae": 4.775898877400578,
+          "second_diff": 2.5679993929374345
+        },
+        {
+          "episode": 166,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 6.012609533555806,
+          "grip_mae": 5.351639998424798,
+          "second_diff": 2.4819879919795667,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 167,
+          "seed": 17,
+          "stage": "PICK",
+          "arm_mae": 4.653802787336876,
+          "grip_mae": 4.650388939283425,
+          "second_diff": 2.850797493731389
+        },
+        {
+          "episode": 167,
+          "seed": 17,
+          "stage": "PLACE",
+          "arm_mae": 5.091821791386267,
+          "grip_mae": 3.8473707370477603,
+          "second_diff": 2.5190711513446393,
+          "release_lag_frames": -12
+        },
+        {
+          "episode": 162,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 5.933391230077084,
+          "grip_mae": 5.299480643030256,
+          "second_diff": 2.3527608473523913
+        },
+        {
+          "episode": 162,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 5.219950254809857,
+          "grip_mae": 5.156911173224449,
+          "second_diff": 2.4450088469962763,
+          "release_lag_frames": -13
+        },
+        {
+          "episode": 163,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 4.679517339342894,
+          "grip_mae": 4.427190487765716,
+          "second_diff": 2.776196363783374
+        },
+        {
+          "episode": 163,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.42141516674588,
+          "grip_mae": 4.21561457522547,
+          "second_diff": 2.2189538233207933,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 164,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 4.01417636582048,
+          "grip_mae": 4.981503598293078,
+          "second_diff": 2.39119878395897
+        },
+        {
+          "episode": 164,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 5.36424970219427,
+          "grip_mae": 5.07856065230378,
+          "second_diff": 2.1528458382585924,
+          "release_lag_frames": 5
+        },
+        {
+          "episode": 165,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 4.947379841469855,
+          "grip_mae": 5.077499212264413,
+          "second_diff": 2.9142980672545353
+        },
+        {
+          "episode": 165,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 4.162535754153722,
+          "grip_mae": 3.503154569413773,
+          "second_diff": 2.36786761339973,
+          "release_lag_frames": 6
+        },
+        {
+          "episode": 166,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 5.979678328536582,
+          "grip_mae": 5.075838344845218,
+          "second_diff": 2.703748117992819
+        },
+        {
+          "episode": 166,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 7.010449705061813,
+          "grip_mae": 6.536315512719254,
+          "second_diff": 2.810458060442391,
+          "release_lag_frames": 8
+        },
+        {
+          "episode": 167,
+          "seed": 41,
+          "stage": "PICK",
+          "arm_mae": 6.007663826674707,
+          "grip_mae": 4.275360916097595,
+          "second_diff": 2.883121063670174
+        },
+        {
+          "episode": 167,
+          "seed": 41,
+          "stage": "PLACE",
+          "arm_mae": 5.0770020281603125,
+          "grip_mae": 4.936790720881812,
+          "second_diff": 2.341217468650478,
+          "release_lag_frames": 7
+        }
+      ]
+    }
+  ]
+}
