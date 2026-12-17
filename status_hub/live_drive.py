@@ -67,6 +67,8 @@ class LiveWindow(Window):
             self.phase.pack(anchor="w",pady=(8,4))
             self.progress=self.label(parent,"가상 장비 5대",10)
             self.progress.pack(anchor="w",pady=(0,5))
+            self.vision=self.label(parent,"모의 카메라 2대  ·  대기",10,MINT)
+            self.vision.pack(anchor="w")
         else:
             super().choose(parent,title,var,options,fn)
 
@@ -105,6 +107,7 @@ class LiveWindow(Window):
         self.drive=Drive()
         self.pending=None
         self.link=DriveLink()
+        self.vision.config(text="모의 카메라 2대  ·  대기")
         self.count=0
         self.notice.set(plan["reply"])
         threading.Thread(target=self.link.run,args=(plan,),daemon=True).start()
@@ -125,6 +128,7 @@ class LiveWindow(Window):
             self.notice.set("계획을 초기화했습니다.")
             self.phase.config(text="TCP  ·  명령 대기")
             self.progress.config(text="가상 장비 5대")
+            self.vision.config(text="모의 카메라 2대  ·  대기")
 
     def close(self):
         self.closed.set()
@@ -147,6 +151,13 @@ class LiveWindow(Window):
             self.line.set("")
         while self.link and not self.link.events.empty():
             kind,data=self.link.events.get()
+            if kind=="vision":
+                if data["confirmed"]:
+                    obj=data["objects"][0]
+                    self.vision.config(text=f"ID {obj['id']}  ·  {obj['color']}  ·  상단 {obj['top_px']} px")
+                else:
+                    self.vision.config(text="미확정  ·  "+data["reason"])
+                continue
             if kind=="phase":
                 self.link.accept(data,self)
                 ctx=data["context"]

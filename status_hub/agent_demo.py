@@ -11,11 +11,11 @@ from mock_device import DEVICES, run_device
 from server import Registry, start
 
 
-def exercise(port,plan,ask,sequence,driver=None,cancel=None):
+def exercise(port,plan,ask,sequence,driver=None,cancel=None,camera=None):
     stop=threading.Event()
     with ThreadPoolExecutor(max_workers=5) as pool, Client("127.0.0.1",port) as hub:
         tasks=[pool.submit(driver,port,stop) if driver and d=="turtlebot3" else
-               pool.submit(run_device,d,port,sequence,stop,delay=.18 if driver else .03)
+               pool.submit(run_device,d,port,sequence,stop,delay=.18 if driver else .03,camera=camera)
                for d in DEVICES]
         try:
             deadline=time.monotonic()+10
@@ -35,9 +35,9 @@ def exercise(port,plan,ask,sequence,driver=None,cancel=None):
                 task.result()
 
 
-async def simulate(plan,ask=input,sequence="blue,red",driver=None,cancel=None):
+async def simulate(plan,ask=input,sequence="blue,red",driver=None,cancel=None,camera=None):
     async with await start("127.0.0.1",0,Registry(process=Process())) as server:
-        return await asyncio.to_thread(exercise,server.sockets[0].getsockname()[1],plan,ask,sequence,driver,cancel)
+        return await asyncio.to_thread(exercise,server.sockets[0].getsockname()[1],plan,ask,sequence,driver,cancel,camera)
 
 
 def main():

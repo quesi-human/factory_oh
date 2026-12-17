@@ -27,7 +27,7 @@ def camera_result(step, label, fixed=None, top=None):
     return result
 
 
-def run_device(device, port, label="red", stop=None, fixed=None, top=None, delay=0.25, obstacles=()):
+def run_device(device, port, label="red", stop=None, fixed=None, top=None, delay=0.25, obstacles=(),camera=None):
     twin = DeviceTwin(obstacles)
     if device == "jetson":
         import vision
@@ -45,7 +45,10 @@ def run_device(device, port, label="red", stop=None, fixed=None, top=None, delay
             elif step["device"] == device and step["step_id"] != last:
                 job, last = step["job_id"], step["step_id"]
                 hub.report(device, "busy", job)
-                result = camera_result(step, label, fixed, top) if device == "jetson" else twin.act(step)
+                if device=="jetson" and camera and phase=="CLASSIFY":
+                    result=camera(step,label)
+                else:
+                    result = camera_result(step, label, fixed, top) if device == "jetson" else twin.act(step)
                 time.sleep(delay)
                 if hub.request(op="status")["fsm"]["step_id"] != last:
                     continue

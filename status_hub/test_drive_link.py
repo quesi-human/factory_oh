@@ -49,6 +49,7 @@ class LinkTests(unittest.TestCase):
         worker=threading.Thread(target=link.run,args=(request(2 if cancel else 1),),daemon=True)
         worker.start()
         phases=[]
+        ids=[]
         since=None
         end=time.monotonic()+18
         try:
@@ -57,7 +58,12 @@ class LinkTests(unittest.TestCase):
                     kind,data=link.events.get()
                     if kind=="error":
                         self.fail(data)
+                    if kind=="vision":
+                        self.assertTrue(data["confirmed"])
+                        ids.append(data["objects"][0]["id"])
+                        continue
                     if kind=="finished":
+                        self.assertEqual(ids,[1,2])
                         self.assertIsNotNone(since)
                         if cancel:
                             self.assertNotIn("PLACE",phases)

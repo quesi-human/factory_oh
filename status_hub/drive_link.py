@@ -19,13 +19,15 @@ class DriveLink:
 
     def run(self, plan):
         try:
+            from pair_tracker import MockPair
             steps = validate(plan)
             if not steps or any(s["skill"] not in ("status","select","sort","deliver") for s in steps):
                 raise ValueError("unsupported plan")
             if any(s["skill"]=="deliver" for s in steps):
                 raise ValueError("일반 배송은 기본 공정 검증이 필요합니다. 색상 선별 배송을 요청하세요.")
             sequence = "blue,red,green,yellow" if any(s["skill"]=="select" for s in steps) else "blue"
-            results = asyncio.run(simulate(plan,lambda _: "승인",sequence,self.device,self.cancel))
+            results = asyncio.run(simulate(plan,lambda _: "승인",sequence,self.device,self.cancel,
+                                           MockPair(self.events.put)))
             self.events.put(("finished",results))
         except Exception as exc:
             self.events.put(("error",str(exc)))
