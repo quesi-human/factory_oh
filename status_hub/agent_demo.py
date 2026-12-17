@@ -11,29 +11,33 @@ from mock_device import DEVICES, run_device
 from server import Registry, start
 
 
-def exercise(port,plan,ask,sequence):
+def exercise(port,plan,ask,sequence,driver=None,cancel=None):
     stop=threading.Event()
     with ThreadPoolExecutor(max_workers=5) as pool, Client("127.0.0.1",port) as hub:
-        tasks=[pool.submit(run_device,d,port,sequence,stop,delay=.03) for d in DEVICES]
+        tasks=[pool.submit(driver,port,stop) if driver and d=="turtlebot3" else
+               pool.submit(run_device,d,port,sequence,stop,delay=.18 if driver else .03)
+               for d in DEVICES]
         try:
             deadline=time.monotonic()+10
             while not all(row["state"]=="ready" for row in hub.table()["message"]):
+                if cancel and cancel.is_set():
+                    return []
                 for task in tasks:
                     if task.done():
                         task.result()
                 if time.monotonic()>deadline:
                     raise TimeoutError("device startup")
                 time.sleep(.05)
-            return execute(plan,hub,ask)
+            return execute(plan,hub,ask,cancel)
         finally:
             stop.set()
             for task in tasks:
                 task.result()
 
 
-async def simulate(plan,ask=input,sequence="blue,red"):
+async def simulate(plan,ask=input,sequence="blue,red",driver=None,cancel=None):
     async with await start("127.0.0.1",0,Registry(process=Process())) as server:
-        return await asyncio.to_thread(exercise,server.sockets[0].getsockname()[1],plan,ask,sequence)
+        return await asyncio.to_thread(exercise,server.sockets[0].getsockname()[1],plan,ask,sequence,driver,cancel)
 
 
 def main():

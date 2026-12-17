@@ -52,7 +52,7 @@ class Window:
         self.stop_btn=self.button(col,"일시 정지",self.toggle,BLUE)
         row=tk.Frame(col,bg=BG)
         row.pack(fill="x",pady=3)
-        for text,fn in (("초기화",self.reset),("기록 저장",self.save)):
+        for text,fn in ((getattr(self,"reset_label","초기화"),self.reset),("기록 저장",self.save)):
             tk.Button(row,text=text,command=fn,bg=PANEL,fg=INK,relief="flat",
                       font=(FONT,10),pady=5).pack(side="left",expand=True,fill="x",padx=1)
         self.note=self.label(col,"",10,RED)

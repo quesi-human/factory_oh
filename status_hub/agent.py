@@ -181,7 +181,7 @@ class Conversation:
         return plan
 
 
-def execute(plan,hub,ask=input):
+def execute(plan,hub,ask=input,cancel=None):
     steps=validate(plan)
     for i,s in enumerate(steps,1):
         phases=SKILLS[s["skill"]]
@@ -192,12 +192,16 @@ def execute(plan,hub,ask=input):
         return []
     results=[]
     for s in steps:
+        if cancel and cancel.is_set():
+            break
         if s["skill"]=="status":
             results.append(hub.table())
             continue
         limit=time.monotonic()+8
         while True:
             info=hub.table()
+            if cancel and cancel.is_set():
+                return results
             if info["fsm"]["phase"] not in ("IDLE","COMPLETE"):
                 raise ValueError("controller_not_idle")
             if all(r["state"] in ("ready","idle") and r.get("connection")=="online" for r in info["message"]):
@@ -209,10 +213,15 @@ def execute(plan,hub,ask=input):
             approved=True,target=s["target"],destination=s["destination"])
         if s["skill"]=="select":
             args=dict(mode="select",approved=True,color=s["target"],destination=s["destination"] or None)
+        if cancel and cancel.is_set():
+            return results
         current=hub.request(op="start",**args)["fsm"]
         job=current["job_id"]
         limit=time.monotonic()+310
         while current["phase"] not in ("FAULT","COMPLETE"):
+            if cancel and cancel.is_set():
+                current=hub.request(op="abort",job_id=job)["fsm"]
+                break
             if time.monotonic()>limit:
                 raise TimeoutError("job_timeout")
             time.sleep(.1)
