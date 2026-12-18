@@ -1,0 +1,61 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factory OH · Pi 관제</title>
+<style>
+body{background:#0b121d;color:#eef6ff;font:15px "Malgun Gothic",sans-serif;margin:4vh auto;padding:0 4vw;max-width:1000px}
+section{border:1px solid #2a394e;background:#131f30;border-radius:14px;padding:18px;margin:16px 0}
+h1{font-size:24px}h2{font-size:17px;color:#60e1c3}p{color:#b8c8d9;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px;border-bottom:1px solid #2c394a}
+button,textarea{background:#233450;color:white;font:inherit;border:1px solid #40516b;border-radius:7px;padding:10px;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+textarea{box-sizing:border-box;display:block;width:100%;margin:12px 0;background:#0b1626;font:13px Consolas,monospace;cursor:text}
+#start{background:#58dfbc;color:#102534}#abort{background:#762f30}#warning{color:#ffa589}strong{float:right;color:#ffc38a}
+</style>
+<h1>FACTORY OH　·　Pi 관제 <strong id="mode"></strong></h1>
+<p id="connection">연결 대기</p>
+<section><h2 id="phase">서버 상태</h2><p id="job"></p>
+<table><thead><tr><th>장비</th><th>연결</th><th>상태</th><th>마지막 보고</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="warning">서버 중단 후에도 장비별 물리적 정지 확인이 필요합니다.</p>
+<button disabled id="abort">현재 작업 중단</button></section>
+<section id="commands" hidden><h2>단일 배송 승인</h2>자연어 또는 팀원 Planner JSON을 입력하고 색상과 목적지를 확인하세요.
+<textarea id="input" rows="5" aria-label="명령 또는 계획" placeholder="빨간 블록 한 개만 골라서 창고 1로 보내 줘"></textarea>
+<button id="qwen">Qwen 계획 요청</button> <button id="plan">JSON 검증</button> <button disabled id="start">확인 후 전송</button> <button id="clear">계획 삭제</button>
+<p id="notice"></p></section>
+<script>
+const $=k=>document.getElementById(k)
+let state,dirty=false,busy=false
+function draw(s){
+ state=s
+ $('mode').textContent=(s.profile==='field'?'실기':'모의')+' · '+(s.enabled?'전송 허용':'읽기 전용')
+ $('commands').hidden=!s.enabled
+ const f=s.info?.fsm
+ $('connection').textContent=s.host+'　'+(f?'연결됨':'연결 끊김 · 재접속 중')
+ $('phase').textContent=f?[f.phase,f.context.requested_color,f.context.destination,f.reason].filter(Boolean).join('   /   '):'수신 대기'
+ $('job').textContent=f?.job_id||''
+ $('rows').replaceChildren(...(s.info?.message||[]).map(r=>{
+ const tr=document.createElement('tr')
+ for(const v of [r.device,r.connection,r.state,r.age_ms==null?'—':r.age_ms+' ms']){
+ let td=document.createElement('td');td.textContent=v||'—';tr.append(td)}
+ return tr}))
+ $('abort').disabled=busy||!s.enabled||!f?.step_id
+ $('start').disabled=busy||!s.plan||dirty
+ $('notice').textContent=s.plan?s.plan.replace('모의 ',s.profile==='field'?'실기 ':'모의 '):s.notice
+}
+async function poll(){
+ try{let s=await (await fetch('/state',{signal:AbortSignal.timeout(3000)})).json();if(!busy)draw(s)}
+ catch{$('connection').textContent='PC 관제 연결 끊김';$('rows').replaceChildren();state=null;$('start').disabled=$('abort').disabled=true}
+ setTimeout(poll,350)
+}
+$('input').oninput=()=>{dirty=true;$('start').disabled=true}
+for(let op of ['qwen','plan','start','abort','clear'])$(op).onclick=async()=>{
+ if(!state||busy)return
+ if(op==='start'&&!confirm($('mode').textContent+'\n'+$('notice').textContent+'\n작업을 전송할까요?'))return
+ busy=true
+ const value=$('input').value
+ try{
+ const r=await fetch('/action',{method:'POST',headers:{'X-Session':'__SESSION__','Content-Type':'application/json'},body:JSON.stringify({op,revision:state.revision,job:state.info?.fsm.job_id,text:value})})
+ if(!r.ok)throw Error((await r.json()).error)
+ if(op==='plan'||op==='qwen')dirty=value!==$('input').value
+ draw(await (await fetch('/state')).json())
+ }catch(e){alert(e.message+' · 자동 재전송하지 않습니다. 서버 상태를 확인하세요.')}finally{busy=false}
+}
+poll()
+</script></html>

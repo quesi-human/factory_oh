@@ -1,4 +1,5 @@
 import argparse
+import os
 import json
 import socket
 import unicodedata
@@ -9,6 +10,13 @@ class Client:
     def __init__(self, host, port=8765):
         self.sock = socket.create_connection((host, port), timeout=3)
         self.reader = self.sock.makefile("rb")
+        if os.environ.get("FACTORY_FIELD_KEY"):
+            try:
+                if self.request(op="field_hello").get("protocol")!="factory-field-1":
+                    raise ValueError("wrong_field_server")
+            except Exception:
+                self.__exit__(None,None,None)
+                raise
 
     def __enter__(self):
         return self
@@ -18,6 +26,9 @@ class Client:
         self.sock.close()
 
     def request(self, **msg):
+        if os.environ.get("FACTORY_FIELD_KEY"):
+            msg["field_key"]=os.environ["FACTORY_FIELD_KEY"]
+            msg["profile"]=os.environ.get("FACTORY_FIELD_PROFILE")
         msg["request_id"] = uuid.uuid4().hex
         self.sock.sendall((json.dumps(msg) + "\n").encode())
         line = self.reader.readline(32768)

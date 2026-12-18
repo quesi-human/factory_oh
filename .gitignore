@@ -9,3 +9,7 @@ __pycache__/
 .env.local
 .pytest_cache/
 ~$*
+site.json
+**/01_bench/
+**/02_field/
+memory.jsonl
