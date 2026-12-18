@@ -10,7 +10,9 @@ from client import Client
 
 
 class DriveLink:
-    def __init__(self):
+    def __init__(self,monitor=None,camera=None):
+        self.monitor=monitor
+        self.camera=camera
         self.events = SimpleQueue()
         self.cancel = threading.Event()
         self.ack = SimpleQueue()
@@ -27,7 +29,7 @@ class DriveLink:
                 raise ValueError("일반 배송은 기본 공정 검증이 필요합니다. 색상 선별 배송을 요청하세요.")
             sequence = "blue,red,green,yellow" if any(s["skill"]=="select" for s in steps) else "blue"
             results = asyncio.run(simulate(plan,lambda _: "승인",sequence,self.device,self.cancel,
-                                           MockPair(self.events.put)))
+                                           self.camera or MockPair(self.events.put)))
             self.events.put(("finished",results))
         except Exception as exc:
             self.events.put(("error",str(exc)))
@@ -37,9 +39,16 @@ class DriveLink:
         with Client("127.0.0.1",port) as hub:
             last = None
             heartbeat = 0
+            refresh = 0
             state = "ready"
             while not stop.is_set():
-                step = hub.request(op="status")["fsm"]
+                if self.monitor and time.monotonic() >= refresh:
+                    info=hub.table()
+                    self.monitor(info["message"])
+                    step=info["fsm"]
+                    refresh=time.monotonic()+.09
+                else:
+                    step = hub.request(op="status")["fsm"]
                 key = (step["job_id"],step["step_id"],step["phase"])
                 if self.cancel.is_set():
                     stop.wait(1)
