@@ -1,6 +1,8 @@
 import argparse
 import asyncio
 import hmac
+import ipaddress
+import secrets
 import json
 import os
 from pathlib import Path
@@ -20,6 +22,7 @@ class FieldRegistry(Registry):
     def __init__(self,config):
         super().__init__(process=Process())
         self.config=config
+        self.ticket=secrets.token_hex(16)
 
     def dispatch(self,session,msg):
         key=msg.get("field_key")
@@ -27,11 +30,20 @@ class FieldRegistry(Registry):
                 or msg.get("profile")!=self.config["profile"]):
             raise ValueError("field_key_or_profile_mismatch")
         if msg.get("op")=="field_hello":
-            return {"protocol":"factory-field-1"}
+            return {"protocol":"factory-field-2"}
         if msg.get("op")=="start":
             if msg.get("mode")!="select" or msg.get("destination") not in ("A","B"):
                 raise ValueError("select_delivery_only")
-        return super().dispatch(session,msg)
+            if msg.get("ticket")!=self.ticket:
+                raise ValueError("stale_start")
+            if any(row["state"]!="ready" or row["age_ms"]>1500 for row in self.table([])):
+                raise ValueError("devices_not_ready")
+        reply=super().dispatch(session,msg)
+        if msg["op"] in ("start","reset"):
+            self.ticket=secrets.token_hex(16)
+        if msg["op"]=="table":
+            reply["ticket"]=self.ticket
+        return reply
 
 
 async def server(cfg):
@@ -104,16 +116,21 @@ def device(cfg,name,driver,stop=None):
                         raise RuntimeError(step["reason"])
                     if phase in ("IDLE","COMPLETE"):
                         active=False
+                        if not driver.ready():
+                            if state=="ready":
+                                hub.report(name,"stopped")
+                            state=None
+                            time.sleep(.1)
+                            continue
                         if state!="ready":
-                            if not driver.ready():
-                                time.sleep(.1)
-                                continue
                             state="ready"
                             heartbeat=0
                     else:
                         if state is None:
                             raise RuntimeError("joining_active_job")
                         active=True
+                        if hasattr(driver,"check_stationary"):
+                            driver.check_stationary()
                     if step["device"]==name and last!=step["step_id"]:
                         last=step["step_id"]
                         hub.report(name,"busy",job)
@@ -173,8 +190,17 @@ def bench(cfg):
 def configure(cfg):
     if cfg["profile"] not in ("bench","field") or cfg["role"] not in ROLES:
         raise ValueError("invalid profile or role")
-    if len(cfg["key"])<32 or not cfg["key"].isascii():
+    addr=ipaddress.IPv4Address(cfg["pi"])
+    if (not isinstance(cfg["pi"],str) or not addr.is_private or addr.is_unspecified
+            or addr.is_multicast or addr.is_reserved or type(cfg["port"]) is not int
+            or not 1<=cfg["port"]<=65535):
+        raise ValueError("invalid Pi LAN address or port")
+    if (not isinstance(cfg["key"],str) or len(cfg["key"])!=64
+            or any(c not in "0123456789abcdef" for c in cfg["key"])):
         raise ValueError("invalid deployment key")
+    binding=ROOT/"package.json"
+    if binding.exists() and json.loads(binding.read_text())!=[cfg["role"],cfg["profile"]]:
+        raise ValueError("wrong package role or profile")
     os.environ.update(FACTORY_FIELD_KEY=cfg["key"],FACTORY_FIELD_PROFILE=cfg["profile"])
 
 
@@ -219,6 +245,11 @@ def main():
         return
     if not args.enable_motion:
         p.error("field requires --enable-motion after calibration")
+    preflight=[sys.executable,"-B",str(ROOT/"setup_device.py"),"--config",str(args.config)]
+    if args.manual_feed:
+        preflight.append("--manual-feed")
+    if subprocess.run(preflight).returncode:
+        p.error("preflight failed")
     wait_idle(cfg)
     if role=="pi":
         subprocess.run([sys.executable,"-B",str(ROOT/"end_sorter.py"),str(ROOT/"end_sorter.json"),

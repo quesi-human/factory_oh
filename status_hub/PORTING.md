@@ -15,6 +15,28 @@ python build_kit.py --pi 192.168.0.20 --profile field --out ../.local_model/fiel
 
 전체 묶음은 .local_model/SO101_Orin_Super_FP16.zip 원본을 검사하고 두 모델을 jetson.zip에 포함한다. Git 복제본에 모델이 없으면 --code-only를 추가한다. 이때 벤치 통신은 가능하고 Jetson 추론을 위해서는 원본 ZIP 안의 status_hub/jetson_orin/models 폴더를 jetson_orin/models로 복사한다. 생성된 SHA256SUMS와 전달 후 SHA-256을 대조한다. 재생성할 때 새 키가 발급된다. 보정한 파일은 별도 백업하고 새 폴더에 복사한다.
 
+## 현장 빠른 점검
+
+Make_Port_Kit.cmd는 ZIP을 임시 폴더에 풀고 같은 PC에서 Pi 재시작, 모의 선별 배송, 배송 중 중단을 시험한다. ZIP TCP 1 COMPLETE와 ZIP abort OK 뒤에 출력되는 폴더를 사용한다. 이 시험은 장비 간 LAN 연결을 확인하지 않는다. 통신 버전 factory-field-2부터 구버전과 혼용할 수 없다. 다섯 ZIP을 함께 교체한다.
+
+1. 각 ZIP을 별도 폴더에 풀고 그 안에서 `python setup_device.py`를 실행한다. Linux의 기본 명령은 `python3`이다. 127.0.0.1이면 같은 PC에서만 접속할 수 있다.
+2. Pi에서 `python field.py server`를 실행한 뒤 각 폴더에서 `python setup_device.py --link`로 접속과 키, 현재 FSM, 장비 등록 상태를 확인한다. 연결 성공 후에도 run 전에는 offline이 정상이다. 먼저 bench에서 아래 순서대로 시험한다.
+3. bench 프로그램을 모두 종료한 뒤 field 폴더에서 다시 점검한다. 아래 명령은 모터를 구동하지 않는다. field의 미보정 항목은 BLOCKED가 정상이다. 설치 성공 후에도 미보정이면 종료 코드 1을 반환한다.
+
+| field 장비 | 준비 명령 | 점검 대상 |
+|---|---|---|
+| Pi | `python3 setup_device.py --install` | GPIO 중복과 극성, 서보 펄스, 시간, 기준 사진과 영역, 색상 범위 |
+| Dobot USB | `python setup_device.py --install` | magician.json 및 연결된 포트 목록. 수동 투입만 쓰면 `python setup_device.py --manual-feed` |
+| Jetson | 기존 jetson_ai에서 `python setup_device.py` | CUDA, 여유 RAM, VLM 포트, LeRobot, USB, 카메라 번호, 관절 범위, 두 모델의 SHA-256 |
+| TurtleBot | ROS 2 환경을 불러온 뒤 `python3 setup_device.py` | 메시지 모듈과 실측한 지도 좌표 세 곳 |
+| Windows | `python setup_device.py --link` | 관제 모듈 및 Pi 연결 |
+
+--install은 Pi와 USB Dobot에서만 해당 폴더에 .venv를 만든다. Python venv와 pip 사용이 가능해야 한다. Pi에서는 OS 패키지도 참조한다. 이후 같은 폴더에서 Linux는 `source .venv/bin/activate`, Windows PowerShell은 `.\.venv\Scripts\Activate.ps1`로 활성화한다. 활성화 없이도 `.venv/bin/python` 또는 `.\.venv\Scripts\python.exe`로 실행할 수 있다.
+
+실기 run은 접속 대기 전에 로컬 점검을 다시 한다. 점검 통과는 카메라 영상, 실제 통신, 파지력, 주행 경로 또는 정지 성능을 보증하지 않는다. 장비별로 먼저 확인한다. 모든 장비가 최근 1.5초 안에 ready를 보고해야 시작할 수 있다. 시작 승인 번호는 작업 시작, 초기화 및 서버 재시작 시 바뀐다. 전송 결과가 불명확하면 재전송 전에 현물과 작업 ID를 확인한다.
+
+TurtleBot과 odom 발행기의 시계를 동기화한다. 수신 시점보다 0.4초 이상 오래된 값, 0.05초 넘게 미래인 값, 반복되거나 역순인 시각은 정차 근거로 쓰지 않는다. 주행 요청 외의 공정 중 정차 확인 또는 Nav2 연결이 끊기면 작업을 중단한다.
+
 ## bench 순서
 
 각 ZIP을 독립 폴더에 풀고 해당 폴더에서 실행한다. Python 3.10 이상, Linux에서는 python 대신 python3을 사용할 수 있다. bench는 외부 Python 패키지가 필요 없다. Pi에서 지정한 TCP 포트만 실습 장비에 허용한다.

@@ -38,6 +38,8 @@ def check_kit(folder,repeat=1):
                 raise ValueError("bench packages only")
             cfg.update(port=port,pi="127.0.0.1")
             path.write_text(json.dumps(cfg))
+            subprocess.run([sys.executable,"-E","-S","-B","setup_device.py"],
+                           cwd=root/role,check=True,stdout=subprocess.DEVNULL)
         children=[]
         def spawn(role,mode):
             proc=subprocess.Popen([sys.executable,"-E","-S","-B","field.py",mode],
@@ -71,6 +73,8 @@ def check_kit(folder,repeat=1):
             children.remove(server)
             spawn("pi","server")
             wait(ready)
+            subprocess.run([sys.executable,"-E","-S","-B","setup_device.py","--link"],
+                           cwd=root/"windows",check=True,stdout=subprocess.DEVNULL)
             subprocess.run([sys.executable,"-E","-S","-B","-c","import field_panel,field;field.main()","check"],
                            cwd=root/"windows",check=True,stdout=subprocess.DEVNULL)
             panel=Panel(cfg,True)
@@ -102,18 +106,50 @@ def check_kit(folder,repeat=1):
 
 
 class PortTests(unittest.TestCase):
+    def test_ticket(self):
+        cfg=dict(profile="field",key="a"*64)
+        auth=dict(profile="field",field_key=cfg["key"])
+        r=FieldRegistry(cfg)
+        def send(op,**extra):
+            return r.dispatch(object(),dict(auth,op=op,**extra))
+        ticket=send("table")["ticket"]
+        start=dict(ticket=ticket,mode="select",color="red",destination="B",approved=True)
+        for name in r.devices:
+            send("report",device=name,state="ready")
+        job=send("start",**start)["fsm"]["job_id"]
+        send("abort",job_id=job)
+        send("reset",job_id=job)
+        with self.assertRaisesRegex(ValueError,"stale_start"):
+            send("start",**start)
+        r=FieldRegistry(cfg)
+        with self.assertRaisesRegex(ValueError,"stale_start"):
+            send("start",**start)
+
+    def test_invalid_site(self):
+        cfg=dict(role="pi",profile="field",key="a"*64,pi="127.0.0.1",port=8765)
+        for extra in (dict(port=True),dict(port=65536),dict(pi="0.0.0.0"),dict(key="g"*64)):
+            with self.assertRaises(ValueError):
+                configure(dict(cfg,**extra))
+
     def test_motion_feedback(self):
         from field_nav import Driver
         nav=Driver.__new__(Driver)
         nav.still=None
         nav.last=0
         velocity=SimpleNamespace(x=0.,y=0.,z=0.)
-        msg=SimpleNamespace(twist=SimpleNamespace(twist=SimpleNamespace(linear=velocity,angular=velocity)))
+        stamp=SimpleNamespace(sec=1,nanosec=0)
+        nav.nav=SimpleNamespace(get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=int(sec*10**9))))
+        msg=SimpleNamespace(header=SimpleNamespace(stamp=stamp),twist=SimpleNamespace(twist=SimpleNamespace(linear=velocity,angular=velocity)))
         with patch("field_nav.time.monotonic") as clock:
             for sec in (1.,1.2,1.4,1.6):
                 clock.return_value=sec
+                stamp.nanosec=int(sec*10**9)-10**9
                 nav.odometry(msg)
             self.assertTrue(nav.stationary())
+            stamp.sec=0
+            nav.odometry(msg)
+            self.assertFalse(nav.stationary())
+            stamp.sec=1
             clock.return_value=2.1
             self.assertFalse(nav.stationary())
             velocity.x=.2

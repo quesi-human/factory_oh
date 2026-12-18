@@ -186,6 +186,10 @@ def serve(io, controller, host, port, stop=None, emit=print):
                 elif phase in ("IDLE","COMPLETE") and state!="ready":
                     state,job,heartbeat = "ready",None,0
                 if start-heartbeat >= 0.4:
+                    if phase in ("IDLE","COMPLETE"):
+                        if not controller.near(controller.check(io.read()),controller.home):
+                            raise ValueError("not_home")
+                        io.images()
                     hub.report("so101",state,job)
                     heartbeat = start
                 time.sleep(max(0,1/30-(time.monotonic()-start)))

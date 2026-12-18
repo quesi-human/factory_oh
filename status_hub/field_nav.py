@@ -25,7 +25,7 @@ class Driver:
         from rclpy.action import ActionClient
         from action_msgs.msg import GoalStatus
         from nav_msgs.msg import Odometry
-        from rclpy.qos import qos_profile_sensor_data
+        from rclpy.qos import QoSProfile, ReliabilityPolicy
         rclpy.init()
         self.ros=rclpy
         self.success=GoalStatus.STATUS_SUCCEEDED
@@ -36,10 +36,18 @@ class Driver:
         self.still=None
         self.moving=False
         self.arrived=False
-        self.sub=self.nav.create_subscription(Odometry,"odom",self.odometry,qos_profile_sensor_data)
+        qos=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.sub=self.nav.create_subscription(Odometry,"odom",self.odometry,qos)
 
     def odometry(self,msg):
         now=time.monotonic()
+        stamp=msg.header.stamp
+        timestamp=stamp.sec*10**9+stamp.nanosec
+        age=self.nav.get_clock().now().nanoseconds-timestamp
+        if not -50000000<=age<400000000 or timestamp<=getattr(self,"stamp",0):
+            self.still=None
+            return
+        self.stamp=timestamp
         v=msg.twist.twist
         if now-self.last>.4:
             self.still=None
@@ -57,6 +65,10 @@ class Driver:
     def ready(self):
         self.ros.spin_once(self.nav,timeout_sec=.02)
         return self.stationary() and self.action.server_is_ready()
+
+    def check_stationary(self):
+        if not self.ready():
+            raise RuntimeError("Check odometry, standstill and Nav2")
 
     def begin(self,step):
         from geometry_msgs.msg import PoseStamped

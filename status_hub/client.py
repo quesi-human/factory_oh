@@ -12,7 +12,7 @@ class Client:
         self.reader = self.sock.makefile("rb")
         if os.environ.get("FACTORY_FIELD_KEY"):
             try:
-                if self.request(op="field_hello").get("protocol")!="factory-field-1":
+                if self.request(op="field_hello").get("protocol")!="factory-field-2":
                     raise ValueError("wrong_field_server")
             except Exception:
                 self.__exit__(None,None,None)

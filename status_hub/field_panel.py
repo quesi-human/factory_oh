@@ -24,7 +24,8 @@ class Panel:
 
     def refresh(self,info):
         with self.lock:
-            if not self.info or not info or self.info["fsm"]["job_id"]!=info["fsm"]["job_id"]:
+            if (bool(self.info)!=bool(info) or info and
+                    (self.info["ticket"]!=info["ticket"] or self.info["fsm"]["job_id"]!=info["fsm"]["job_id"])):
                 self.revision+=1
                 self.plan=None
                 self.notice="Pi 연결됨" if info else "Pi 재접속 중"
@@ -105,7 +106,7 @@ class Panel:
                 item=pending["steps"][0]
                 self.notice="전송 결과 미확인 · Pi 상태 확인"
                 hub.request(op="start",mode="select",approved=True,color=item["target"],
-                            destination=item["destination"])
+                            destination=item["destination"],ticket=self.info["ticket"])
                 self.notice="승인 작업 전송 완료"
             else:
                 raise ValueError("계획 또는 작업 ID 확인 필요")

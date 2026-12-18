@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 
 ROOT=Path(__file__).resolve().parent
-COMMON="field.py server.py client.py fsm.py layout.json cell.py arm_buffer.py PORTING.md"
+COMMON="field.py setup_device.py server.py client.py fsm.py layout.json cell.py arm_buffer.py PORTING.md"
 FILES={
     "pi":"end_camera.py end_sorter.py vision.py END_SORTER.md requirements-vision.txt",
     "windows":"field_panel.py field_panel.html web_handler.py team_dispatch.py team_delivery.json agent.py",
@@ -77,6 +77,7 @@ def build(out,host,port=8765,profile="bench",models=True):
                 if role=="turtlebot":
                     write_json(z,"stations.json",dict(measured=False,HOME=None,A=None,B=None))
                 write_json(z,"site.json",site)
+                write_json(z,"package.json",[role,profile])
             with zipfile.ZipFile(dest) as z:
                 if z.testzip():
                     raise ValueError("CRC error")

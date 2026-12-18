@@ -143,6 +143,7 @@ def serve(sorter,host,port,stop=None,emit=print):
         heartbeat = 0
         last = None
         clear_count = 0
+        inspected = time.monotonic()
 
         def refresh():
             nonlocal heartbeat
@@ -165,6 +166,11 @@ def serve(sorter,host,port,stop=None,emit=print):
                         if clear_count>=5:
                             belt.request(op="clear_end",job_id=job,empty=True)
                             clear_count = 0
+                    elif time.monotonic()-inspected>=.4:
+                        frame=sorter.camera.read()
+                        if not sorter.eye.empty(frame) or not sorter.eye.home(frame):
+                            raise RuntimeError("empty_home_required")
+                        inspected=time.monotonic()
                     for name in links:
                         if states[name][0]!="ready":
                             states[name] = ("ready",None)
