@@ -2,7 +2,23 @@
 
 무작위 색상의 블록을 컨베이어로 한 개씩 보냅니다. 끝단에서 요청한 색상만 남기고 나머지는 모터로 치웁니다. 배송을 요청하면 SO-101을 장착한 TurtleBot3 Waffle Pi가 지정 작업대까지 운반합니다.
 
-<img src="digital_twin/Mobile/Preview.png" width="460" alt="SO-101과 TurtleBot3 Waffle Pi 조립 모델">
+## Jetson VLM 배송 시뮬레이션
+
+“파란색 블록을 B 구역으로 배송해 줘”라고 입력하면 Jetson Orin Nano Super 8GB에서 실행한 VLM이 고정 이미지와 명령을 바탕으로 작업 계획을 만듭니다. 계획을 승인하면 PC의 가상 장비가 TCP로 상태를 주고받으며 블록을 선별하고 배송합니다.
+
+[![파란 블록 배송 명령을 받은 TurtleBot3가 장애물을 우회해 B 구역에 도착한 뒤 HOME으로 복귀하는 모습](docs/media/jetson-vlm-delivery.gif)](https://github.com/quesi-human/factory_oh/raw/refs/heads/main/docs/media/jetson-vlm-delivery.mp4)
+
+[전체 영상 보기 · 3분 33초 (MP4)](https://github.com/quesi-human/factory_oh/raw/refs/heads/main/docs/media/jetson-vlm-delivery.mp4) · [시뮬레이터 코드](status_hub/team_drive.py)
+
+| 영상 위치 | 확인할 장면 |
+| --- | --- |
+| 00:20 | 파란 블록을 배출하고 빨간 블록을 창고 A로 배송합니다. |
+| 00:44 | 파란 블록 배송을 요청합니다. TurtleBot3가 장애물을 우회해 창고 B에 도착한 뒤 출발점으로 돌아옵니다. |
+| 01:29 | 노란 블록을 요청하면 앞선 블록 3개를 배출하고 네 번째 블록을 선택합니다. |
+| 01:39 | 통로가 막히면 정지합니다. 경로를 확인하고 주행을 재개해 창고 B까지 왕복합니다. |
+| 02:26 이후 | 색상 질문에 대한 VLM 응답과 실행 가능한 배송 계획이 없을 때 표시되는 오류를 확인할 수 있습니다. |
+
+영상 속 주행은 2 m × 2 m 가상 작업장에서 5배속으로 재생했습니다. 실제 로봇의 주행 시간과 SO-101의 파지 성능은 별도 검증이 필요합니다.
 
 ## PC에서 실행
 
@@ -58,7 +74,7 @@ python agent.py
 | --- | --- |
 | Dobot | 컨베이어에 물체 투입 |
 | 컨베이어 | 촬영 위치 정지, 분류 후 인계 |
-| Jetson | 색상 판별, 집기 전 대상 재검출 |
+| Jetson | VLM 작업 계획 생성, SO-101 집기·놓기 모델 추론 |
 | SO-101 | 집기, 운반 중 파지 유지, 내려놓기 |
 | TurtleBot3 | 인계 위치 정차, 배송, 복귀 |
 
@@ -66,16 +82,19 @@ python agent.py
 
 ## 디지털 트윈
 
+<img src="digital_twin/Mobile/Preview.png" width="460" alt="SO-101과 TurtleBot3 Waffle Pi 조립 모델">
+
 2 m × 2 m 가상 작업장에서 A·B 배송과 장애물 우회를 시험합니다. [조립 STEP](digital_twin/Mobile/Waffle_SO101.step)과 [RoboDK 스테이션](digital_twin/Mobile/Delivery.rdk)을 각각 열 수 있습니다. RoboDK가 설치된 Windows PC에서는 저장소 루트에서 다음 명령으로 왕복 경로를 재생합니다.
 
 ```sh
 python digital_twin/replay.py --show
 ```
 
-현재 검증 범위는 PC의 가상 장비 통신, 합성 영상 분류, 작업 계획 생성과 차체 경로 재생입니다. RoboDK 재생은 TCP 모의 공정과 별도로 실행됩니다. 지도 좌표와 장착판 치수는 실측 전 가정값입니다.
+RoboDK 재생은 위 영상의 Jetson 연동 TCP 시뮬레이션과 별도로 실행됩니다. 지도 좌표와 장착판 치수는 실측 전 가정값입니다.
 
 ## 문서
 
+- [장비별 설치와 구동 전 점검](status_hub/PORTING.md)
 - [서버 실행 및 상태 조회](status_hub/README.md)
 - [장비별 통신 규약과 JSON 예제](status_hub/PROTOCOL.md)
 - [모의 시험 절차와 주행 경로](SIMULATION.md)
