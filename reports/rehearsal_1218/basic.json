@@ -1,0 +1,851 @@
+{
+  "profile": "basic",
+  "simulation_only": true,
+  "host": "127.0.0.1",
+  "repeat": 5,
+  "started": "2026-12-18T12:57:43+09:00",
+  "runs": [
+    {
+      "case": "red",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "11594b5167234340997c8999cf80478f",
+      "reason": null,
+      "destination": "A",
+      "wall_s": 0.047
+    },
+    {
+      "case": "blue",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "20a77c13199548e0859a35fbc0621a41",
+      "reason": null,
+      "destination": "B",
+      "wall_s": 0.015
+    },
+    {
+      "case": "mixed",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "de159f48c0694387b6ab13caab765557",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "empty",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "f227c510b9c74930bed10e5fd3d38c9f",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.0
+    },
+    {
+      "case": "timeout",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "9edaee39e9054e049512c2095359ce81",
+      "reason": "TO_CAMERA/timeout",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.547
+    },
+    {
+      "case": "disconnect",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "006a181493ff4fda88357e5ae326071a",
+      "reason": "DELIVER/turtlebot3/offline",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.0
+    },
+    {
+      "case": "lost_hold",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "5205b53b1b7c432399bf0f194c3acbf6",
+      "reason": "DELIVER/hold_lost",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.015
+    },
+    {
+      "case": "no_grip",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "b35d9e9ff3374960b94c7d1027f40b62",
+      "reason": "PICK/grip_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "no_arrival",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "2050939a05d94e6da4b9c456dd11c52c",
+      "reason": "DELIVER/position_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.031
+    },
+    {
+      "case": "red",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "ef31bbe446f54209b27f067e84179021",
+      "reason": null,
+      "destination": "A",
+      "wall_s": 0.016
+    },
+    {
+      "case": "blue",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "4be8095da42b4b37a352f74932da012e",
+      "reason": null,
+      "destination": "B",
+      "wall_s": 0.016
+    },
+    {
+      "case": "mixed",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "41ef9080f13549778251009880e243c6",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.015
+    },
+    {
+      "case": "empty",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "c00eff699b6e4d59afb7f0b59f8e885a",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "timeout",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "9010130c8c76416db5c17b22b08068ba",
+      "reason": "TO_CAMERA/timeout",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.5
+    },
+    {
+      "case": "disconnect",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "38301742af7e4343a0a4526ba526a1fd",
+      "reason": "DELIVER/turtlebot3/offline",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.015
+    },
+    {
+      "case": "lost_hold",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "7f8a6773ac8d4a25b7b97bd442966a6b",
+      "reason": "DELIVER/hold_lost",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "no_grip",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "1f474ce2245c4d9284898b2d1e216d12",
+      "reason": "PICK/grip_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "no_arrival",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "697e560f46e94be5a5abbe9086faf755",
+      "reason": "DELIVER/position_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.015
+    },
+    {
+      "case": "red",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "c4f36fa9cb0f4f4b84d4c7eac8aa7185",
+      "reason": null,
+      "destination": "A",
+      "wall_s": 0.016
+    },
+    {
+      "case": "blue",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "862d3e40ad704174aeb3173d864ca40b",
+      "reason": null,
+      "destination": "B",
+      "wall_s": 0.016
+    },
+    {
+      "case": "mixed",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "673024a946f94de98641eb29f0a9e3d0",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.015
+    },
+    {
+      "case": "empty",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "69b024a00470464ca171810940058a9e",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.0
+    },
+    {
+      "case": "timeout",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "f3df67ac63c84fa88efee0328e4e44ae",
+      "reason": "TO_CAMERA/timeout",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.516
+    },
+    {
+      "case": "disconnect",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "7784dd4ea1574a23826d2c69dd039741",
+      "reason": "DELIVER/turtlebot3/offline",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.031
+    },
+    {
+      "case": "lost_hold",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "3e41eb31bdfe47b4ba29e86fd5862819",
+      "reason": "DELIVER/hold_lost",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "no_grip",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "95125628ba0a486d9d184ee58bb54961",
+      "reason": "PICK/grip_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.015
+    },
+    {
+      "case": "no_arrival",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "06694f8af4414adba74112a55314d101",
+      "reason": "DELIVER/position_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "red",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "dd5dd6f574e343c1b1000d46a2a76c9d",
+      "reason": null,
+      "destination": "A",
+      "wall_s": 0.016
+    },
+    {
+      "case": "blue",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "9d2698723d4344e78601fd80515c62bd",
+      "reason": null,
+      "destination": "B",
+      "wall_s": 0.015
+    },
+    {
+      "case": "mixed",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "b52fc95017e34ebd90569c453143da63",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "empty",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "ba56785f8b164453951208f4d28550da",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.031
+    },
+    {
+      "case": "timeout",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "70c1faeb00c447dca9366c1ccfcaff49",
+      "reason": "TO_CAMERA/timeout",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.5
+    },
+    {
+      "case": "disconnect",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "866b30f5929548c4a224559cd0c71fca",
+      "reason": "DELIVER/turtlebot3/offline",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "lost_hold",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "e7295e3087614bfb818af51d9ee61ba2",
+      "reason": "DELIVER/hold_lost",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.015
+    },
+    {
+      "case": "no_grip",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "8aac7fb424014828ad9d78fd24fdece3",
+      "reason": "PICK/grip_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "no_arrival",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "9e058055b91f4c72914250ab29d71127",
+      "reason": "DELIVER/position_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.047
+    },
+    {
+      "case": "red",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "75def10d3b8345eeafc4940f7b0f0ef8",
+      "reason": null,
+      "destination": "A",
+      "wall_s": 0.015
+    },
+    {
+      "case": "blue",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "job": "d0817cb173024e4b8f8ce28d523a4fb3",
+      "reason": null,
+      "destination": "B",
+      "wall_s": 0.032
+    },
+    {
+      "case": "mixed",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "900d042bee5d43759ff7c56bd63c84ea",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.0
+    },
+    {
+      "case": "empty",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "ffd237a3a7ea4e01b8bced077f7f4d41",
+      "reason": "CLASSIFY/unknown_color",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.015
+    },
+    {
+      "case": "timeout",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "97044e7534844a63847b5bbccb11bd2f",
+      "reason": "TO_CAMERA/timeout",
+      "destination": null,
+      "restart_locked": true,
+      "wall_s": 0.5
+    },
+    {
+      "case": "disconnect",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "b30fa78c79e947ada6346630d0af5fe9",
+      "reason": "DELIVER/turtlebot3/offline",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.032
+    },
+    {
+      "case": "lost_hold",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "4be044b4210041c2a8c75dbbc264484c",
+      "reason": "DELIVER/hold_lost",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.046
+    },
+    {
+      "case": "no_grip",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "319c19ade0a94c4989c9af9497d65237",
+      "reason": "PICK/grip_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    },
+    {
+      "case": "no_arrival",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_CAMERA",
+        "CLASSIFY",
+        "SORT",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "FAULT"
+      ],
+      "passed": true,
+      "job": "c76bfc726cec46058ba4d2a2cecfd80c",
+      "reason": "DELIVER/position_unconfirmed",
+      "destination": "A",
+      "restart_locked": true,
+      "wall_s": 0.016
+    }
+  ],
+  "passed": 45,
+  "total": 45
+}

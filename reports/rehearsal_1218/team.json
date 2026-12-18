@@ -1,0 +1,1566 @@
+{
+  "profile": "team",
+  "simulation_only": true,
+  "host": "127.0.0.1",
+  "repeat": 5,
+  "started": "2026-12-18T12:57:12+09:00",
+  "runs": [
+    {
+      "case": "normal",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "A",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "cac49822509f43cbad27dc96a9f12397",
+      "distance_mm": 4600,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 13.35,
+          "event": "ARRIVE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 14.35,
+          "event": "ROUTE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 29.5,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 2.844
+    },
+    {
+      "case": "detour",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "06a2312c55074fe58c962c7f550e22f8",
+      "distance_mm": 3400,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 11.25,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "detour"
+        },
+        {
+          "time_s": 12.25,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "detour"
+        },
+        {
+          "time_s": 25.3,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "detour"
+        }
+      ],
+      "wall_s": 2.719
+    },
+    {
+      "case": "resume",
+      "trial": 1,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "stopped_mm": 200,
+      "job": "2e330c90834942e693642ae4da3d7035",
+      "distance_mm": 2000,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "BLOCKED",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "RESUME",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 5.05,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 6.05,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 12.9,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 3.203
+    },
+    {
+      "case": "denied",
+      "trial": 1,
+      "phases": [
+        "DENIED"
+      ],
+      "passed": true,
+      "wall_s": 0.0
+    },
+    {
+      "case": "normal",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "A",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "858c69dfaf5b4355abb853f699d3d40e",
+      "distance_mm": 4600,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 13.35,
+          "event": "ARRIVE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 14.35,
+          "event": "ROUTE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 29.5,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 2.812
+    },
+    {
+      "case": "detour",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "f4736e1b56394a63869376a3e79b2fb2",
+      "distance_mm": 3400,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 11.25,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "detour"
+        },
+        {
+          "time_s": 12.25,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "detour"
+        },
+        {
+          "time_s": 25.3,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "detour"
+        }
+      ],
+      "wall_s": 2.719
+    },
+    {
+      "case": "resume",
+      "trial": 2,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "stopped_mm": 200,
+      "job": "68a6d3ee6ddd459fb55e90b62ab9f0e5",
+      "distance_mm": 2000,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "BLOCKED",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "RESUME",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 5.05,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 6.05,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 12.9,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 3.203
+    },
+    {
+      "case": "denied",
+      "trial": 2,
+      "phases": [
+        "DENIED"
+      ],
+      "passed": true,
+      "wall_s": 0.0
+    },
+    {
+      "case": "normal",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "A",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "70e4372bc2a540b08e9590b1faedbc8f",
+      "distance_mm": 4600,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 13.35,
+          "event": "ARRIVE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 14.35,
+          "event": "ROUTE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 29.5,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 2.797
+    },
+    {
+      "case": "detour",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "ebde7b9e0bd544a3a50848492762b5cb",
+      "distance_mm": 3400,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 11.25,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "detour"
+        },
+        {
+          "time_s": 12.25,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "detour"
+        },
+        {
+          "time_s": 25.3,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "detour"
+        }
+      ],
+      "wall_s": 2.719
+    },
+    {
+      "case": "resume",
+      "trial": 3,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "stopped_mm": 200,
+      "job": "e69af0d979184faca0acd565cb102edc",
+      "distance_mm": 2000,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "BLOCKED",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "RESUME",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 5.05,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 6.05,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 12.9,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 3.109
+    },
+    {
+      "case": "denied",
+      "trial": 3,
+      "phases": [
+        "DENIED"
+      ],
+      "passed": true,
+      "wall_s": 0.0
+    },
+    {
+      "case": "normal",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "A",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "d4bd759737d84d10bfd19c54665740d5",
+      "distance_mm": 4600,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 13.35,
+          "event": "ARRIVE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 14.35,
+          "event": "ROUTE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 29.5,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 2.813
+    },
+    {
+      "case": "detour",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "2217682b1d6b42c490beb911166ea1cb",
+      "distance_mm": 3400,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 11.25,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "detour"
+        },
+        {
+          "time_s": 12.25,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "detour"
+        },
+        {
+          "time_s": 25.3,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "detour"
+        }
+      ],
+      "wall_s": 2.812
+    },
+    {
+      "case": "resume",
+      "trial": 4,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "stopped_mm": 200,
+      "job": "12e02487b37e435db413677e9d413e8d",
+      "distance_mm": 2000,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "BLOCKED",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "RESUME",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 5.05,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 6.05,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 12.9,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 3.203
+    },
+    {
+      "case": "denied",
+      "trial": 4,
+      "phases": [
+        "DENIED"
+      ],
+      "passed": true,
+      "wall_s": 0.0
+    },
+    {
+      "case": "normal",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "A",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "a24ce6ce64f0431c93c099655adb3f5b",
+      "distance_mm": 4600,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 13.35,
+          "event": "ARRIVE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 14.35,
+          "event": "ROUTE",
+          "position_mm": [
+            350,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 29.5,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 2.797
+    },
+    {
+      "case": "detour",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "job": "7f905d53ce2a43179c1a11d2b55ef34e",
+      "distance_mm": 3400,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "detour"
+        },
+        {
+          "time_s": 11.25,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "detour"
+        },
+        {
+          "time_s": 12.25,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "detour"
+        },
+        {
+          "time_s": 25.3,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "detour"
+        }
+      ],
+      "wall_s": 2.719
+    },
+    {
+      "case": "resume",
+      "trial": 5,
+      "phases": [
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "EJECT",
+        "FEED",
+        "TO_END",
+        "CLASSIFY",
+        "KEEP",
+        "DOCK",
+        "PICK",
+        "DELIVER",
+        "PLACE",
+        "RETURN",
+        "COMPLETE"
+      ],
+      "passed": true,
+      "destination": "B",
+      "objects": [
+        [
+          1,
+          "blue"
+        ],
+        [
+          2,
+          "red"
+        ]
+      ],
+      "stopped_mm": 200,
+      "job": "aace0d0278bd45339364f6315e1ff42c",
+      "distance_mm": 2000,
+      "events": [
+        {
+          "time_s": 0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "BLOCKED",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "wall"
+        },
+        {
+          "time_s": 1.0,
+          "event": "MAP",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 1.0,
+          "event": "RESUME",
+          "position_mm": [
+            1650,
+            1450
+          ],
+          "phase": "DELIVER",
+          "scene": "clear"
+        },
+        {
+          "time_s": 5.05,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "DROP",
+          "scene": "clear"
+        },
+        {
+          "time_s": 6.05,
+          "event": "ROUTE",
+          "position_mm": [
+            1650,
+            650
+          ],
+          "phase": "RETURN",
+          "scene": "clear"
+        },
+        {
+          "time_s": 12.9,
+          "event": "ARRIVE",
+          "position_mm": [
+            1650,
+            1650
+          ],
+          "phase": "COMPLETE",
+          "scene": "clear"
+        }
+      ],
+      "wall_s": 3.203
+    },
+    {
+      "case": "denied",
+      "trial": 5,
+      "phases": [
+        "DENIED"
+      ],
+      "passed": true,
+      "wall_s": 0.0
+    }
+  ],
+  "passed": 20,
+  "total": 20
+}
