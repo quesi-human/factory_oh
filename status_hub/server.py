@@ -57,6 +57,8 @@ class Registry:
         op = msg.get("op")
         if op == "table":
             reply = {"message": self.table(msg.get("message", []))}
+            if self.process and self.process.objects:
+                reply["objects"]=[item.copy() for item in self.process.objects]
         elif op in ("get", "report"):
             reply = {"devices": self.handle(session, msg)}
             self.tick()
@@ -71,6 +73,7 @@ class Registry:
                     raise ValueError("empty_end_unconfirmed")
                 p.retained=False
                 p.context["retained"]=False
+                p.objects[-1]["state"]="removed"
             elif op == "finish":
                 device = msg.get("device")
                 if device not in self.devices or self.records.get(device, (None,))[0] is not session:
@@ -88,7 +91,7 @@ class Registry:
                 if op == "abort" and p.active:
                     p.fault("aborted")
                 elif op == "reset" and p.phase == "FAULT":
-                    self.process = Process(p.timeout)
+                    self.process = Process(p.timeout,require_station=p.require_station)
                 else:
                     raise ValueError("invalid_transition")
         else:

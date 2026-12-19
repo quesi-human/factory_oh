@@ -1,5 +1,7 @@
 # Factory OH
 
+[프로젝트 통합 점검 보고서 · 2026년 12월 19일](reports/PROJECT_REVIEW.md) · [현장 이식 절차](status_hub/PORTING.md)
+
 무작위 색상의 블록을 컨베이어로 한 개씩 보냅니다. 끝단에서 요청한 색상만 남기고 나머지는 모터로 치웁니다. 배송을 요청하면 SO-101을 장착한 TurtleBot3 Waffle Pi가 지정 작업대까지 운반합니다.
 
 ## Jetson VLM 배송 시뮬레이션

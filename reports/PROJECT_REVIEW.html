@@ -1,0 +1,397 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Factory OH | 2026.12.19</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#192e42;font:16px/1.75 'Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1020px;margin:auto;background:white;padding:4vw 5vw}header{background:#102b40;color:#6aebc3;padding:14px 5%;font:bold 13px monospace;letter-spacing:2px}
+h1{font-size:clamp(24px,4vw,40px);line-height:1.3;margin:0}h1+p{color:#44607a}h1+p+p{border-left:5px solid #00886e;background:#ebfaf5;padding:18px}
+h2{margin-top:44px;border-top:2px solid #137c70;padding-top:18px;font-size:24px;line-height:1.35}h3{color:#117365}
+a{color:#006e62;text-underline-offset:4px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;margin:26px 0}nav a{padding:8px 14px;background:#eaf2f5;text-decoration:none;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px;text-align:left;border-bottom:1px solid #dbe3e8}th{background:#18384e;color:white}tr:nth-child(even){background:#f3f7fa}td:first-child{font-weight:bold}code{background:#e6eff5;padding:2px}pre{background:#e6eff5;padding:14px;white-space:pre-wrap}
+@media(max-width:650px){table{display:block;overflow:auto}td{min-width:105px}body{font-size:15px}}
+@media print{body,table{font-size:10pt}main{padding:0}nav,header{display:none}h2,h3{break-after:avoid}tr{break-inside:avoid}th{color:black}a{text-decoration:none}}
+</style><header>FACTORY OH &nbsp; / &nbsp; SYSTEM REVIEW &nbsp; + &nbsp; 2026.12.19</header><main><h1>Factory OH 통합 점검 보고서</h1>
+
+<p>2026년 12월 19일 · 생산·물류 자동화 프로젝트 · 소프트웨어와 실기 이식 준비</p>
+
+<p><strong>판정 | 장비별 단독 시험을 시작할 수 있다.</strong> 통합 운전 승인은 보류한다. Windows에서 선별·배송 절차를 반복했고 Jetson 모델과 가상 주행을 연동했다. 실제 블록을 집어 이동하는 동안 유지하고 목적지에 놓는 과정은 현장 검증이 남았다.</p>
+
+<table>
+<thead>
+<tr>
+  <th>이번 점검</th>
+  <th>결과</th>
+  <th>해석</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>자동 테스트</td>
+  <td>98개 통과</td>
+  <td>명령·상태·모의 장비·배포 검사 포함</td>
+</tr>
+<tr>
+  <td>연속 TCP 배송</td>
+  <td>100건 완료</td>
+  <td>같은 서버, 가상 장비 5개, A·B 각 50건</td>
+</tr>
+<tr>
+  <td>제품 이력</td>
+  <td>300개 ID 중복 0건</td>
+  <td>같은 색 2개 배출 후 목표 1개 놓기, 총 200개 배출·100개 놓기</td>
+</tr>
+<tr>
+  <td>실기 성공률</td>
+  <td>미측정</td>
+  <td>장비 전체의 반복 운전 데이터가 필요</td>
+</tr>
+</tbody>
+</table>
+
+<nav><a href="#s01">01 무엇을 만드는가</a><a href="#s02">02 장비와 소프트웨어</a><a href="#s03">03 공정과 판정 조건</a><a href="#s04">04 인식과 학습 모델</a><a href="#s05">05 발견한 문제와 수정 결과</a><a href="#s06">06 실기 전 우선순위</a><a href="#s07">07 현장 일정과 인수 기준</a><a href="#s08">08 재현과 배포</a></nav><h2 id="s01">01. 무엇을 만드는가</h2>
+
+<p>작업자가 “빨간 블록 한 개를 B로 보내 줘”라고 요청한다. 계획에는 색상과 목적지가 따로 들어간다. 작업자가 확인하면 서버가 장치별 단계를 배정한다. 초록 블록이 먼저 나오면 배출한 뒤 다음 블록을 요청한다. 빨간 블록은 끝단에 정지시키고 이동로봇이 인계받는다. B에 내려놓고 HOME으로 돌아오면 작업이 끝난다.</p>
+
+<p><strong>설계 범위</strong> 2 m × 2 m 안에서 좌측 상단의 Dobot, 상단 중앙의 컨베이어, 우측 상단 인계점, 하단 A·B 작업대를 사용한다. 중앙 공간은 주행과 회전에 쓴다. 실제 장착 상태에서 팔과 배선까지 포함한 점유 범위, 정지 여유, 인계 높이를 실측해야 한다. 초안의 픽셀과 좌표를 제어기에 입력하지 않는다.</p>
+
+<p><a href="../digital_twin/README.md">조립 모델과 축 정의</a> · <a href="../SIMULATION.md">주행 모의시험</a> · <a href="../docs/media/jetson-vlm-delivery.mp4">시연 영상</a></p>
+
+<h2 id="s02">02. 장비와 소프트웨어</h2>
+
+<table>
+<thead>
+<tr>
+  <th>구성</th>
+  <th>책임</th>
+  <th>현장 확인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Windows 관제</td>
+  <td>작업 제안·승인, 상태표, 작업 중단 요청</td>
+  <td>읽기 전용으로 먼저 접속하고 프로필 확인</td>
+</tr>
+<tr>
+  <td>Raspberry Pi</td>
+  <td>TCP 서버, FSM, 끝단 카메라와 GPIO 벨트·배출 서보</td>
+  <td>LAN, 핀 극성, 빈 벨트 기준 사진, 원위치 마커</td>
+</tr>
+<tr>
+  <td>Dobot Magician USB</td>
+  <td>하나씩 투입, 대기 자세 복귀</td>
+  <td>도구·펌웨어·큐·직선 이동 경로와 실제 투입 확인</td>
+</tr>
+<tr>
+  <td>Jetson Orin Nano Super 8GB</td>
+  <td>VLM 계획 생성, SO-101 정책 추론</td>
+  <td>CUDA, RAM, 모델 교대, 카메라 두 대와 USB</td>
+</tr>
+<tr>
+  <td>TurtleBot3 Waffle Pi</td>
+  <td>ROS 2 Nav2 목표 이동과 정차 확인</td>
+  <td>지도·위치 추정·시간 동기화·실측 HOME/A/B</td>
+</tr>
+<tr>
+  <td>SO-101</td>
+  <td>Pick, 파지 유지, Place와 원점 복귀</td>
+  <td>관절 단위, 이동 제한, 그리퍼와 적재물 확인</td>
+</tr>
+</tbody>
+</table>
+
+<p>상태표의 다섯 이름은 dobot, conveyor, jetson, turtlebot3, so101이다. 현장 묶음에서 <strong>jetson은 Pi의 색상 판별 프로세스가 쓰는 기존 논리 이름</strong>이다. Jetson 보드의 팔 프로그램은 so101로 보고한다. 두 프로그램을 같은 이름으로 중복 등록하지 않는다.</p>
+
+<p><strong>명령 입력 경로</strong> team<em>drive.py는 SSH를 통해 팀원 VLM에 요청하고 모의 배송을 수행한다. 기본 test.jpg 또는 사용자가 선택한 PC 카메라 한 장을 쓴다. 현장 field</em>panel은 팀원 계획 JSON 또는 로컬 Ollama 제안을 검증해 별도 승인 후 전송한다. 두 화면의 동작 범위가 다르다. 자유로운 다중 작업, 임의 코드 실행 및 자동 무승인 운전은 지원하지 않는다.</p>
+
+<h2 id="s03">03. 공정과 판정 조건</h2>
+
+<table>
+<thead>
+<tr>
+  <th>순서</th>
+  <th>상태</th>
+  <th>다음 단계로 넘어가는 근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>FEED</td>
+  <td>투입 완료 보고를 받은 뒤 가상 ID 발급</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>TO_END</td>
+  <td>끝단 도착과 벨트 정지 보고</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>CLASSIFY</td>
+  <td>요청색과 무관하게 관측한 한 가지 색을 확정</td>
+</tr>
+<tr>
+  <td>4a</td>
+  <td>EJECT</td>
+  <td>비목표색을 재확인하고 배출, 빈 영역과 서보 복귀 확인 후 1로</td>
+</tr>
+<tr>
+  <td>4b</td>
+  <td>KEEP</td>
+  <td>목표색을 다시 판별하고 정지된 상태로 유지</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>DOCK</td>
+  <td>HOME 도착 및 정차</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>PICK</td>
+  <td>집기 후 파지 유지 보고</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>DELIVER</td>
+  <td>파지 상태를 유지하며 승인된 A 또는 B 도착 및 정차</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td>PLACE</td>
+  <td>그리퍼 해제와 팔 복귀를 제어기가 확인</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td>RETURN</td>
+  <td>HOME 도착·정차 후 COMPLETE</td>
+</tr>
+</tbody>
+</table>
+
+<p>기본 탐색 한도는 10개다. 한도까지 목표색이 없으면 target<em>not</em>found로 정지한다. 색이 불명확할 때는 임의로 배출하지 않는다. 기본 단계 제한은 30초이며 장비 상태 만료는 6초다. 이 시간은 물리적 정지 보장 시간이 아니다.</p>
+
+<h3>같은 제품의 식별</h3>
+
+<p>투입 1회에 한 개라는 전제에서 작업 ID 뒤에 001, 002처럼 순번을 붙인다. 구분 근거는 영상에서의 외형이 아니라 확인된 투입 순서다. 같은 블록을 여러 프레임에서 인식해도 ID가 늘어나지 않는다.</p>
+
+<table>
+<thead>
+<tr>
+  <th>예시 ID</th>
+  <th>색상</th>
+  <th>처리 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>작업번호-001</td>
+  <td>초록</td>
+  <td>ejected · 배출 확인</td>
+</tr>
+<tr>
+  <td>작업번호-002</td>
+  <td>초록</td>
+  <td>ejected · 별도 투입 후 배출 확인</td>
+</tr>
+<tr>
+  <td>작업번호-003</td>
+  <td>빨강</td>
+  <td>placed · 목적지에서 놓기 보고 수락</td>
+</tr>
+</tbody>
+</table>
+
+<p>Pi 관제 화면에 순번·색상·상태를 표시하고 table 응답의 objects에서 조회한다. 처리 중 오류가 난 물체는 check_required로 남는다. 이전 작업의 목록은 새 작업 시작, 초기화 또는 재시작 때 사라진다. 장기 이력 저장과 다중 투입 FIFO는 미구현이다. 실제 투입 실패, 이중 투입, 순서 뒤섞임은 가상 ID만으로 판별할 수 없다.</p>
+
+<p><a href="../status_hub/PROTOCOL.md">통신 규약과 예제</a> · <a href="../status_hub/fsm.py">공정 상태 전이</a> · <a href="../status_hub/trace_trial.py">반복 시험 코드</a></p>
+
+<h2 id="s04">04. 인식과 학습 모델</h2>
+
+<p><strong>블록 판별</strong> 공개 컨베이어 영상 803프레임에서 영역과 HSV 기준을 조정했다. 육안으로 확인한 8개 시점에서 기존 전체 화면 방식은 3개, 변경한 방식은 8개가 일치했다. 빈 영역 5개가 포함된 동일 영상 표본이다. 초록 44, 파랑 41, 빨강 27프레임이 확정됐고 691프레임은 미확정이었다. 노랑과 다른 조명은 추가 검증 대상이다.</p>
+
+<p>영상 실험의 3프레임 연속 판정과 실기 끝단의 5프레임 안정 판정은 별도 코드다. 실기에서는 빈 배경과 ROI, 서보 마커, 색상 밴드를 보정한다. 카메라 단발 전송은 요청 시점의 사진만 반영한다. 추론 중 새 물체가 들어온 경우 재확인한다.</p>
+
+<p><strong>SO-101 분리 학습</strong> 분할표 168개 중 학습 130개, 평가 15개, 제외 23개다. 노트북 기본 설정은 Pick과 Place 각각 20,000 스텝이다. 파지 유지는 제어기가 별도로 관리한다. SO-101은 관절 5개와 그리퍼 1개를 사용한다.</p>
+
+<table>
+<thead>
+<tr>
+  <th>RTX 3080 녹화 데이터 재생</th>
+  <th style="text-align:right;">중앙값</th>
+  <th style="text-align:right;">P95</th>
+  <th style="text-align:right;">200ms 초과</th>
+  <th style="text-align:right;">GPU 최대 할당</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>FP32 DDIM 10</td>
+  <td style="text-align:right;">141.4 ms</td>
+  <td style="text-align:right;">148.7 ms</td>
+  <td style="text-align:right;">0 / 640</td>
+  <td style="text-align:right;">2,219 MiB</td>
+</tr>
+<tr>
+  <td>FP16 DDIM 5</td>
+  <td style="text-align:right;">62.7 ms</td>
+  <td style="text-align:right;">112.9 ms</td>
+  <td style="text-align:right;">1 / 640</td>
+  <td style="text-align:right;">1,170 MiB</td>
+</tr>
+<tr>
+  <td>FP16 DDIM 10</td>
+  <td style="text-align:right;">114.3 ms</td>
+  <td style="text-align:right;">188.9 ms</td>
+  <td style="text-align:right;">23 / 640</td>
+  <td style="text-align:right;">1,170 MiB</td>
+</tr>
+</tbody>
+</table>
+
+<p>이는 행동 묶음 1회 생성 시간이다. 실물 전체 동작 시간이나 Jetson의 지연을 알려 주지 않는다. 기본 10단계에서 먼저 현장 benchmark를 기록한 뒤 5단계와 동작 오차를 비교한다. VLM과 확산 추론을 교대로 사용하고 전환 전 메모리와 8080 포트를 확인한다. VLM 서버 자동 종료와 무중단 전환은 보장되지 않는다.</p>
+
+<p><a href="../status_hub/BLOCK_STREAM.md">영상 시험</a> · <a href="../training/split_report.csv">분할표</a> · <a href="../training/so101_pick_place.ipynb">학습 노트북</a> · <a href="so101_ddim/README.md">DDIM 측정</a> · <a href="../status_hub/SO101.md">팔 설정</a></p>
+
+<h2 id="s05">05. 발견한 문제와 수정 결과</h2>
+
+<table>
+<thead>
+<tr>
+  <th>점검 사항</th>
+  <th>수정 내용과 확인 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>같은 색의 연속 배출</td>
+  <td>투입별 ID를 부여했다. 같은 색 2개를 구분하고 중복 완료 응답을 거부하는 시험을 추가했다.</td>
+</tr>
+<tr>
+  <td>도착지 불일치</td>
+  <td>현장 서버는 도착·정차 외에 station도 확인한다. A 승인 후 B 도착을 보고하면 PLACE 전에 DELIVER/station_mismatch로 정지한다. 초기화 후에도 검사를 유지한다.</td>
+</tr>
+<tr>
+  <td>중단 후 관제 정보</td>
+  <td>PC와 관제 연결이 끊기면 이전 작업과 제품 표시를 비운다. FSM 중단 사유를 장비 콘솔에 짧게 출력한다.</td>
+</tr>
+<tr>
+  <td>묶음 간 차이</td>
+  <td>새 배포 ZIP에서 재접속·배송·중단과 제품 이력을 검사했다. 구버전 ZIP은 그대로 보존했다.</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>이번 시험의 한계</strong> 연속 100건은 한 프로세스에서 가상 장비별 TCP 연결을 열고 서버에 순차 응답하는 방식이다. 실제 이동 시간, 네트워크 혼잡, 장시간 발열은 재현하지 않는다. 이전 12월 18일의 별도 시험 65건은 정상 배송 25건, 의도한 오류 정지 35건, 승인 거절 5건이었다. 두 시험의 숫자를 실기 성공률로 합산하지 않는다.</p>
+
+<p><a href="rehearsal_1218/README.md">이전 통합 시험</a> · <a href="porting_1218/README.md">이식 검증 기록</a></p>
+
+<h2 id="s06">06. 실기 전 우선순위</h2>
+
+<table>
+<thead>
+<tr>
+  <th>우선</th>
+  <th>남은 위험</th>
+  <th>통과 기준과 기록</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>P0</td>
+  <td>네트워크 단절 또는 정지 요청 후 관성·잔여 동작</td>
+  <td>독립 정지 수단과 장비별 정지 결과를 직접 확인하고 정지 거리·시간 기록</td>
+</tr>
+<tr>
+  <td>P0</td>
+  <td>Dobot이 빈손으로 투입 완료 보고</td>
+  <td>한 번에 한 개가 실제 진입하는지 확인. 이중 투입 시 중단 후 물체 대조</td>
+</tr>
+<tr>
+  <td>P0</td>
+  <td>팔이 블록을 떨어뜨려도 관절값은 정상</td>
+  <td>작업자 관찰과 영상으로 정지 파지·운반·놓기 각각 확인. 놓기 보고와 실제 입고 대조</td>
+</tr>
+<tr>
+  <td>P0</td>
+  <td>정차 위치와 그리퍼 인계 위치 불일치</td>
+  <td>HOME/A/B 실측 및 반복 정차 오차 기록. station 문자열은 위치의 독립 측정값이 아님</td>
+</tr>
+<tr>
+  <td>P1</td>
+  <td>색상 반사·가림·배출 실패</td>
+  <td>4색, 빈 벨트, 혼합색, 마커 가림에서 정지·재판정·배출 결과 기록</td>
+</tr>
+<tr>
+  <td>P1</td>
+  <td>Jetson 메모리와 지연</td>
+  <td>모델별 가용 RAM, 생성 지연, 오류, 장시간 온도와 프레임 지연 기록</td>
+</tr>
+<tr>
+  <td>P1</td>
+  <td>재시작 후 이력 소실과 공유 키 노출</td>
+  <td>초기화 전 상태표와 현물 대조, 격리망 사용, 공유 키 및 ZIP 비공개 유지</td>
+</tr>
+</tbody>
+</table>
+
+<p>오류가 나면 중단 사유, 작업·제품 ID, 마지막 단계, 현물 위치를 먼저 기록한다. 장비별 정지와 작업 공간을 확인하고 남은 블록을 정리한다. 같은 작업 ID로 FAULT를 초기화하고 종료된 장비 프로세스를 재기동한다. 새 요청 전에 5개 장치의 ready와 현물 위치를 다시 확인한다.</p>
+
+<h2 id="s07">07. 현장 일정과 인수 기준</h2>
+
+<table>
+<thead>
+<tr>
+  <th>일자</th>
+  <th>우선 작업</th>
+  <th>남길 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>12월 21일 오전</td>
+  <td>전원, 장착, 케이블, 정지 수단 점검과 LAN 연결</td>
+  <td>점검표, 장비 주소와 역할, 통신 로그</td>
+</tr>
+<tr>
+  <td>12월 21일 오후</td>
+  <td>Dobot·벨트·카메라·주행·팔 단독 시험</td>
+  <td>투입점과 분기 결과, 색상 사진, 정차 좌표, 자세 기록</td>
+</tr>
+<tr>
+  <td>12월 22일</td>
+  <td>목표색 한 개 선별부터 HOME 복귀까지 실물 통합</td>
+  <td>단계별 시간, 오차, 실패 원인과 복구 결과</td>
+</tr>
+<tr>
+  <td>12월 23일 오전</td>
+  <td>M1 기본 공정 재시험 및 시연</td>
+  <td>실물 왕복 영상과 해당 작업 ID 로그</td>
+</tr>
+<tr>
+  <td>12월 23일 오후</td>
+  <td>M1 통과 시 M2 자연어·블록 외 물체 시험</td>
+  <td>확장 시연 기록 또는 보류 사유, 최종 실행 가이드</td>
+</tr>
+</tbody>
+</table>
+
+<p>단독 시험 전에 지도·Nav2 환경과 Jetson 팀원 VLM 의존성을 별도로 준비한다. 배포본은 기존 환경을 확인하며 지도 생성이나 JetPack 설치를 수행하지 않는다. 실기 기본 공정이 재현되기 전에는 다중 물체 동시 투입이나 자동 재시도를 추가하지 않는다.</p>
+
+<h2 id="s08">08. 재현과 배포</h2>
+
+<p>모든 명령은 status_hub 폴더 기준이다. PC에서 OpenCV 등 시험 의존성을 준비한 후 다음을 실행한다.</p>
+
+<pre><code>python -m unittest discover -q
+python trace_trial.py
+python team_drive.py
+</code></pre>
+
+<ol>
+<li>Windows의 Make<em>Port</em>Kit.cmd에서 실제 Pi LAN IPv4를 입력한다. 127.0.0.1은 한 PC 시험 전용이다.</li>
+<li>같은 묶음의 01_bench를 장비별로 풀고 Pi에서 <code>python field.py server</code>를 실행한다. 각 장비에서 <code>python setup_device.py --link</code>로 확인하고 가상 장비로 먼저 시험한다.</li>
+<li>bench를 종료한 뒤 02_field로 전환한다. Pi·Dobot은 필요시 <code>python setup_device.py --install</code>로 별도 환경을 만든다. Jetson과 TurtleBot은 기존 환경을 활성화한다.</li>
+<li>구동 전 설정과 보정값을 확인한다. Windows는 <code>python field.py dashboard</code>로 읽기 전용 관제부터 시작한다. 실제 구동은 장비별 점검 후 담당자가 이식 절차에 따라 진행한다.</li>
+</ol>
+
+<p><a href="../status_hub/PORTING.md">장비별 이식 절차</a> · <a href="rehearsal_1218/FIELD.md">실물 확인표</a> · <a href="../status_hub/END_SORTER.md">끝단 보정</a> · <a href="../README.md">프로젝트 홈</a></p>
+
+<p><strong>현장 기록 양식</strong> 일시 / 코드 버전 / 장비 구성 / 작업 ID / 제품 순번 / 실제 색상 / 판정 / 목적지 / 마지막 단계 / 실제 입고 여부 / 정지·복구 결과 / 영상 경로</p>
+</main></html>

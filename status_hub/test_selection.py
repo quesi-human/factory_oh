@@ -35,6 +35,38 @@ class SelectionTests(unittest.TestCase):
             self.r.dispatch(self.ids["dobot"],clear)
         self.r.dispatch(self.ids["conveyor"],clear)
         self.assertFalse(self.p.retained)
+        self.assertEqual(self.p.objects[-1]["state"],"removed")
+
+    def test_identical_blocks_and_duplicate_ack(self):
+        first=self.p.context["object_id"]
+        self.finish(color="red",confirmed=True)
+        step=self.p.view()
+        self.finish(cleared=True,motor_home=True)
+        with self.assertRaises(ValueError):
+            self.p.complete(dict(step,result=dict(success=True,cleared=True,motor_home=True)),0)
+        self.assertNotIn("object_id",self.p.context)
+        self.finish(fed=True)
+        self.finish(arrived=True,belt_stopped=True)
+        self.finish(color="red",confirmed=True)
+        self.finish(cleared=True,motor_home=False)
+        a,b=self.r.dispatch(object(),dict(op="table"))["objects"]
+        self.assertEqual(a,dict(object_id=first,color="red",state="ejected"))
+        self.assertNotEqual(first,b["object_id"])
+        self.assertEqual(b["state"],"check_required")
+
+    def test_wrong_destination(self):
+        self.p.require_station=True
+        self.p.context["destination"]="A"
+        self.finish(color="blue",confirmed=True)
+        self.finish(retained=True,belt_stopped=True)
+        self.finish(arrived=True,stationary=True,station="HOME")
+        self.finish(holding=True)
+        self.finish(arrived=True,stationary=True,station="B")
+        self.assertEqual(self.p.reason,"DELIVER/station_mismatch")
+        self.assertEqual(self.p.objects[-1]["state"],"check_required")
+        self.r.dispatch(object(),dict(op="reset",job_id=self.p.job_id))
+        self.assertTrue(self.r.process.require_station)
+        self.assertEqual(self.r.process.objects,[])
 
     def test_stuck(self):
         self.finish(color="red",confirmed=True)

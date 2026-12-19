@@ -28,8 +28,10 @@ def valid_target(value):
 
 
 class Process:
-    def __init__(self, timeout=30):
+    def __init__(self, timeout=30, require_station=False):
         self.timeout = timeout
+        self.require_station = require_station
+        self.objects = []
         self.phase = "IDLE"
         self.job_id = self.step_id = self.device = self.reason = None
         self.context = {}
@@ -74,6 +76,7 @@ class Process:
             raise ValueError("invalid_mode")
         self.steps = {"basic":BASIC,"advanced":ADVANCED,"select":SELECT}[mode]
         self.job_id = uuid.uuid4().hex
+        self.objects = []
         self.context = context
         self.index = -1
         self.advance(now)
@@ -91,6 +94,8 @@ class Process:
         self.deadline = now + self.timeout
 
     def fault(self, reason):
+        if self.objects and self.objects[-1]["state"] not in ("ejected","placed","removed"):
+            self.objects[-1]["state"]="check_required"
         self.reason = self.phase + "/" + reason
         self.phase = "FAULT"
         self.device = self.step_id = None
@@ -125,29 +130,39 @@ class Process:
             self.fault("action_failed")
             return
         if self.context["mode"]=="select":
-            if self.phase=="FEED" and result.get("fed") is not True:
-                return self.fault("feed_unconfirmed")
+            if self.phase=="FEED":
+                if result.get("fed") is not True:
+                    return self.fault("feed_unconfirmed")
+                object_id=f"{self.job_id}-{len(self.objects)+1:03d}"
+                self.context["object_id"]=object_id
+                self.objects.append(dict(object_id=object_id,color=None,state="fed"))
             if self.phase=="TO_END" and (result.get("arrived") is not True or result.get("belt_stopped") is not True):
                 return self.fault("end_unconfirmed")
+            if self.phase=="TO_END":
+                self.objects[-1]["state"]="at_end"
             if self.phase=="CLASSIFY":
                 color=result.get("color")
                 if result.get("confirmed") is not True or color not in COLORS:
                     return self.fault("unknown_color")
                 self.context["color"]=color
+                self.objects[-1].update(color=color,state="classified")
                 task="KEEP" if color==self.context["requested_color"] else "EJECT"
                 self.steps=SELECT+((task,"conveyor"),)
                 return self.advance(now)
             if self.phase=="EJECT":
                 if result.get("cleared") is not True or result.get("motor_home") is not True:
                     return self.fault("eject_unconfirmed")
+                self.objects[-1]["state"]="ejected"
                 self.context["rejected"]+=1
                 if self.context["rejected"]>=self.context["max_blocks"]:
                     return self.fault("target_not_found")
                 self.context.pop("color")
+                self.context.pop("object_id")
                 self.steps,self.index=SELECT,-1
             if self.phase=="KEEP":
                 if result.get("retained") is not True or result.get("belt_stopped") is not True:
                     return self.fault("keep_unconfirmed")
+                self.objects[-1]["state"]="retained"
                 if self.context["destination"]:
                     self.steps+=BASIC[4:]
                 else:
@@ -181,4 +196,10 @@ class Process:
                 result.get("arrived") is not True or result.get("stationary") is not True):
             self.fault("position_unconfirmed")
             return
+        if self.phase in ("DOCK","DELIVER","RETURN") and (self.require_station or "station" in result):
+            expected=self.context["destination"] if self.phase=="DELIVER" else "HOME"
+            if result.get("station")!=expected:
+                return self.fault("station_mismatch")
+        if self.objects and self.phase in ("PICK","DELIVER","PLACE"):
+            self.objects[-1]["state"]={"PICK":"holding","DELIVER":"at_destination","PLACE":"placed"}[self.phase]
         self.advance(now)

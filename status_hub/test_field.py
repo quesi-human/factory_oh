@@ -83,7 +83,10 @@ def check_kit(folder,repeat=1):
                 panel.refresh(wait(ready))
                 panel.action(dict(op="plan",revision=panel.revision,text=raw))
                 panel.action(dict(op="start",revision=panel.revision))
-                result=wait(lambda t:t["fsm"]["phase"] in ("COMPLETE","FAULT"))["fsm"]
+                final=wait(lambda t:t["fsm"]["phase"] in ("COMPLETE","FAULT"))
+                result=final["fsm"]
+                if [item["state"] for item in final.get("objects",[])]!=["ejected","placed"]:
+                    raise RuntimeError("object log mismatch")
                 if (result["phase"]!="COMPLETE" or result["context"]["rejected"]!=1 or
                         result["context"]["destination"]!="A"):
                     raise RuntimeError(str(result))

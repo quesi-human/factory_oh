@@ -20,7 +20,7 @@ ROLES={"pi":["conveyor","jetson"],"jetson":["so101"],"turtlebot":["turtlebot3"],
 
 class FieldRegistry(Registry):
     def __init__(self,config):
-        super().__init__(process=Process())
+        super().__init__(process=Process(require_station=True))
         self.config=config
         self.ticket=secrets.token_hex(16)
 
@@ -101,6 +101,10 @@ class Bench:
         pass
 
 
+class JobStopped(RuntimeError):
+    pass
+
+
 def device(cfg,name,driver,stop=None):
     last=None
     while stop is None or not stop.is_set():
@@ -113,7 +117,7 @@ def device(cfg,name,driver,stop=None):
                     step=hub.request(op="status")["fsm"]
                     phase,job=step["phase"],step["job_id"]
                     if phase=="FAULT":
-                        raise RuntimeError(step["reason"])
+                        raise JobStopped(step["reason"])
                     if phase in ("IDLE","COMPLETE"):
                         active=False
                         if not driver.ready():
@@ -136,7 +140,7 @@ def device(cfg,name,driver,stop=None):
                         hub.report(name,"busy",job)
                         fresh=hub.request(op="status")["fsm"]
                         if fresh["step_id"]!=last or fresh["job_id"]!=job:
-                            raise RuntimeError("stale_step")
+                            raise JobStopped(fresh["reason"] or "stale_step")
                         driver.begin(step)
                         heartbeat=time.monotonic()
                         while True:
@@ -144,14 +148,14 @@ def device(cfg,name,driver,stop=None):
                                 return
                             fresh=hub.request(op="status")["fsm"]
                             if fresh["step_id"]!=last or fresh["job_id"]!=job:
-                                raise RuntimeError("step_changed")
+                                raise JobStopped(fresh["reason"] or "step_changed")
                             result=driver.poll()
                             if result is not None:
                                 if not isinstance(result,dict) or "success" in result:
                                     raise ValueError("invalid_driver_result")
                                 after=hub.finish(step,success=True,**result)
                                 if after["phase"]=="FAULT":
-                                    raise RuntimeError(after["reason"])
+                                    raise JobStopped(after["reason"])
                                 state="holding" if phase=="PICK" else "done"
                                 heartbeat=time.monotonic()
                                 print(name,phase,job,flush=True)
@@ -270,5 +274,7 @@ def main():
 if __name__=="__main__":
     try:
         main()
+    except JobStopped as exc:
+        sys.exit(f"FSM stopped: {exc}")
     except KeyboardInterrupt:
         pass

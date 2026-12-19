@@ -12,6 +12,7 @@ textarea{box-sizing:border-box;display:block;width:100%;margin:12px 0;background
 <h1>FACTORY OH　·　Pi 관제 <strong id="mode"></strong></h1>
 <p id="connection">연결 대기</p>
 <section><h2 id="phase">서버 상태</h2><p id="job"></p>
+<p id="items"></p>
 <table><thead><tr><th>장비</th><th>연결</th><th>상태</th><th>마지막 보고</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="warning">서버 중단 후에도 장비별 물리적 정지 확인이 필요합니다.</p>
 <button disabled id="abort">현재 작업 중단</button></section>
@@ -30,6 +31,7 @@ function draw(s){
  $('connection').textContent=s.host+'　'+(f?'연결됨':'연결 끊김 · 재접속 중')
  $('phase').textContent=f?[f.phase,f.context.requested_color,f.context.destination,f.reason].filter(Boolean).join('   /   '):'수신 대기'
  $('job').textContent=f?.job_id||''
+ $('items').textContent=(s.info?.objects||[]).map(o=>'#'+o.object_id.slice(-3)+' '+(o.color||'미판정')+' · '+o.state).join('　/　')
  $('rows').replaceChildren(...(s.info?.message||[]).map(r=>{
  const tr=document.createElement('tr')
  for(const v of [r.device,r.connection,r.state,r.age_ms==null?'—':r.age_ms+' ms']){
@@ -41,7 +43,7 @@ function draw(s){
 }
 async function poll(){
  try{let s=await (await fetch('/state',{signal:AbortSignal.timeout(3000)})).json();if(!busy)draw(s)}
- catch{$('connection').textContent='PC 관제 연결 끊김';$('rows').replaceChildren();state=null;$('start').disabled=$('abort').disabled=true}
+ catch{$('connection').textContent='PC 관제 연결 끊김';$('phase').textContent='수신 대기';$('job').textContent=$('items').textContent='';$('rows').replaceChildren();state=null;$('start').disabled=$('abort').disabled=true}
  setTimeout(poll,350)
 }
 $('input').oninput=()=>{dirty=true;$('start').disabled=true}

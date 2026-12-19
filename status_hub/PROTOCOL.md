@@ -1,4 +1,12 @@
-# 장비 통신 규약 v1.2 · 2026-12-16
+# 장비 통신 규약 · 2026-12-19
+
+## 현장 프로필과 제품 이력
+
+아래 기본 서버 예시와 달리 field.py는 factory-field-2 핸드셰이크, 동일 묶음 키와 프로필을 요구한다. start는 table에서 받은 최신 ticket과 목적지 A 또는 B가 있는 승인된 select만 받는다. 모든 장비가 1.5초 안에 ready를 보고해야 한다. DOCK과 RETURN은 station="HOME", DELIVER는 승인된 목적지와 같은 station이 필수다. 불일치나 누락은 station_mismatch로 정지한다.
+
+select에서 FEED 확인 시 fsm.context.object_id에 작업 ID와 3자리 투입 순번을 하이픈으로 이어 부여한다. 다음 투입 전에는 활성 ID가 없을 수 있다. table 응답의 선택 필드 objects는 현재 작업의 투입 순서별 목록이다. 각 항목에는 object_id, color(판정 전 null), state가 있다. 상태는 fed → at_end → classified → ejected 또는 retained → holding → at_destination → placed로 바뀐다. 배송 없는 모의 작업에서 직접 치우면 removed, 미완료 물체에 오류가 나면 check_required다. placed는 놓기 보고가 수락됐다는 뜻이다. 복귀 완료는 별도로 COMPLETE를 확인한다.
+
+다음 작업 시작, reset, 서버 재시작 시 이전 목록은 사라진다. 작업 단위 메모리 기록이며 물리적 신원이나 동시 투입 대기열을 보장하지 않는다. 위치가 불명확할 때는 재투입 전에 실물을 대조한다.
 
 ## 끝단 색상 선별
 
