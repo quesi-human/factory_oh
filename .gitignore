@@ -13,3 +13,4 @@ site.json
 **/01_bench/
 **/02_field/
 memory.jsonl
+pose_samples.jsonl

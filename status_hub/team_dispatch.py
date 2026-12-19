@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 import shlex
@@ -11,11 +12,16 @@ STATIONS = {"A":"창고 1 (A)","B":"창고 2 (B)"}
 LIMIT = 16384
 
 BRIDGE = """
-import contextlib, json, sys
+import base64, contextlib, json, sys, tempfile
+from pathlib import Path
 from agent_main import RobotAgent
-command = json.load(sys.stdin)["command"]
-with contextlib.redirect_stdout(sys.stderr):
-    plan = RobotAgent("test.jpg").process(command)
+data = json.load(sys.stdin)
+with contextlib.redirect_stdout(sys.stderr), tempfile.TemporaryDirectory() as folder:
+    image = Path("test.jpg")
+    if "jpeg" in data:
+        image = Path(folder)/"frame.jpg"
+        image.write_bytes(base64.b64decode(data["jpeg"],validate=True))
+    plan = RobotAgent(str(image)).process(data["command"])
 print(json.dumps(plan, allow_nan=False))
 """
 REMOTE = ('cd "$HOME/ssafy_ws/vlm_ws" && PYTHONPATH=agent PYTHONUTF8=1 '
@@ -42,14 +48,19 @@ def from_file(path):
         return decode(stream.read(LIMIT+1))
 
 
-def request(host,command):
+def request(host,command,jpeg=None):
     if not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*@[a-zA-Z0-9][a-zA-Z0-9.-]*",host):
         raise ValueError("SSH 주소는 계정@호스트 형식으로 입력하세요.")
     if not command.strip() or len(command)>500:
         raise ValueError("명령은 1~500자로 입력하세요.")
+    payload={"command":command}
+    if jpeg is not None:
+        if not (jpeg.startswith(b"\xff\xd8") and jpeg.endswith(b"\xff\xd9") and len(jpeg)<=2097152):
+            raise ValueError("invalid JPEG or size above 2 MiB")
+        payload["jpeg"]=base64.b64encode(jpeg).decode("ascii")
     proc = subprocess.run(["ssh","-T","-o","BatchMode=yes","-o","StrictHostKeyChecking=yes",
                            "-o","ConnectTimeout=8",host,REMOTE],
-                          input=json.dumps({"command":command}).encode(),capture_output=True,
+                          input=json.dumps(payload).encode(),capture_output=True,
                           timeout=270,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     if proc.returncode:
         if proc.returncode==255:

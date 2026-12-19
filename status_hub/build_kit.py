@@ -15,7 +15,7 @@ FILES={
     "windows":"field_panel.py field_panel.html web_handler.py team_dispatch.py team_delivery.json agent.py",
     "dobot":"manual_feed.py dobot_driver.py",
     "turtlebot":"field_nav.py",
-    "jetson":"field_gpu.py so101.py so101_policy.py so101_control.py SO101.md jetson_orin/policy.py jetson_orin/run.py"
+    "jetson":"field_gpu.py record_pose.py so101.py so101_policy.py so101_control.py SO101.md jetson_orin/policy.py jetson_orin/run.py"
 }
 ARCHIVE=ROOT.parent/".local_model/SO101_Orin_Super_FP16.zip"
 SHA="a540da0b9caa0cc816a80f8de9cde9a491e726b78c6f2ae9b50e2218deb5cbb4"

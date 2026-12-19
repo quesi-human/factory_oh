@@ -24,6 +24,15 @@ class TeamWindow(LiveWindow):
             button.pack(side="right",padx=4)
             self.files.append(button)
         super().__init__(root)
+        camera_row=tk.Frame(root,bg=BG)
+        camera_row.pack(before=row,fill="x",padx=22)
+        self.camera=tk.StringVar(value="0")
+        camera=tk.Entry(camera_row,textvariable=self.camera,width=5)
+        camera.pack(side="left")
+        self.live=tk.BooleanVar(value=False)
+        switch=tk.Checkbutton(camera_row,text="요청 시 PC 카메라 한 장을 Jetson으로 전송",variable=self.live)
+        switch.pack(side="left")
+        self.files.extend([camera,switch])
         root.title("Factory OH   /   Jetson VLM · TCP 모의 배송")
         self.line.set("빨간색 블록을 A 구역으로 옮겨줘")
         self.notice.set("SSH 계획 요청 또는 예시 계획을 선택하세요. 모든 동작은 가상 장비에서 실행됩니다.")
@@ -54,13 +63,20 @@ class TeamWindow(LiveWindow):
         self.plan=None
         self.thinking=True
         self.origin="Jetson"
-        self.notice.set("Jetson VLM  ·  고정 이미지 기반 계획 요청 중")
-        threading.Thread(target=self.fetch,args=(self.source.get().strip(),self.line.get().strip()),
+        source=self.camera.get().strip() if self.live.get() else None
+        self.notice.set("Jetson VLM  ·  "+("카메라 촬영 및 요청 중" if source is not None else "고정 이미지 기반 계획 요청 중"))
+        threading.Thread(target=self.fetch,args=(self.source.get().strip(),self.line.get().strip(),source),
                          daemon=True).start()
 
-    def fetch(self,host,command):
+    def fetch(self,host,command,source=None):
         try:
-            self.answers.put(dispatch(request(host,command)))
+            jpeg=None
+            if source is not None:
+                if not source.isdecimal():
+                    raise ValueError("카메라 번호 확인 필요")
+                from block_stream import snapshot
+                jpeg=snapshot(int(source))
+            self.answers.put(dispatch(request(host,command,jpeg)))
         except Exception as exc:
             self.answers.put(str(exc))
 
