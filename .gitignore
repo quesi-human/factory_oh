@@ -14,3 +14,9 @@ site.json
 **/02_field/
 memory.jsonl
 pose_samples.jsonl
+*.gguf
+*.pt
+vlm_bundle.zip
+01_FactoryOH_Transfer.zip
+02_SO101_Training_Backup.zip
+SO101_Orin_Super_FP16.zip
